@@ -3,6 +3,7 @@ package com.cal.oauth2.service;
 import com.cal.oauth2.cache.ClientCache;
 import com.cal.oauth2.cache.SettingCache;
 import com.cal.oauth2.cache.SigningKeyCache;
+import com.cal.oauth2.dto.response.TokenIssuanceResult;
 import com.cal.oauth2.dto.response.TokenResponse;
 import com.cal.oauth2.entity.OAuthClient;
 import com.cal.oauth2.entity.SigningKey;
@@ -38,7 +39,7 @@ public class TokenService {
         this.issuer = issuer;
     }
 
-    public TokenResponse issueToken(String certFingerprint, String grantType, String requestedScope) {
+    public TokenIssuanceResult issueToken(String certFingerprint, String grantType, String requestedScope) {
         if (!"client_credentials".equals(grantType)) {
             throw new OAuth2Exception(ErrorCode.UNSUPPORTED_GRANT_TYPE,
                     "Unsupported grant type: " + grantType);
@@ -62,6 +63,7 @@ public class TokenService {
         long ttl = resolveTtl(client);
         Instant now = Instant.now();
         Instant exp = now.plusSeconds(ttl);
+        String jti = UUID.randomUUID().toString();
 
         PrivateKey privateKey = PemUtils.decodePrivateKey(activeKey.getPrivateKeyPem());
 
@@ -72,13 +74,14 @@ public class TokenService {
                 .audience().add(issuer).and()
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
-                .id(UUID.randomUUID().toString())
+                .id(jti)
                 .claim("scope", scope)
                 .claim("client_id", client.getClientId())
                 .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
 
-        return new TokenResponse(jwt, "Bearer", ttl, scope);
+        TokenResponse tokenResponse = new TokenResponse(jwt, "Bearer", ttl, scope);
+        return new TokenIssuanceResult(tokenResponse, client.getClientId(), scope, jti, activeKey.getKid(), ttl);
     }
 
     private String resolveScope(OAuthClient client, String requestedScope) {

@@ -2,9 +2,14 @@ package com.cal.oauth2.controller.admin;
 
 import com.cal.oauth2.dto.request.SettingUpdateRequest;
 import com.cal.oauth2.dto.response.SettingResponse;
+import com.cal.oauth2.entity.ServerSetting;
 import com.cal.oauth2.service.SettingService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,6 +17,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/settings")
 public class SettingController {
+
+    private static final Logger log = LoggerFactory.getLogger(SettingController.class);
 
     private final SettingService settingService;
 
@@ -29,7 +36,27 @@ public class SettingController {
 
     @PutMapping("/{key}")
     public ResponseEntity<SettingResponse> updateSetting(@PathVariable String key,
-                                                         @Valid @RequestBody SettingUpdateRequest request) {
-        return ResponseEntity.ok(SettingResponse.from(settingService.updateSetting(key, request)));
+                                                         @Valid @RequestBody SettingUpdateRequest request,
+                                                         Authentication authentication,
+                                                         HttpServletRequest httpRequest) {
+        ServerSetting updated = settingService.updateSetting(key, request);
+
+        log.atInfo()
+                .addKeyValue("event", "setting_updated")
+                .addKeyValue("admin", authentication.getPrincipal())
+                .addKeyValue("setting_key", key)
+                .addKeyValue("new_value", request.value())
+                .addKeyValue("client_ip", extractClientIp(httpRequest))
+                .log("Setting updated: {}", key);
+
+        return ResponseEntity.ok(SettingResponse.from(updated));
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }
