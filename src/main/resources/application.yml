@@ -38,6 +38,9 @@ oauth2:
     jwt-secret: ${ADMIN_JWT_SECRET}
     jwt-ttl-seconds: ${ADMIN_JWT_TTL:3600}
   ldap:
+    trust-store:
+    trust-store-password:
+    trust-store-type: PKCS12
     user-search-base: ${LDAP_USER_SEARCH_BASE:ou=people}
     user-search-filter: ${LDAP_USER_SEARCH_FILTER:(uid={0})}
   cors:
