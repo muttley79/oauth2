@@ -53,15 +53,34 @@ The server starts on `http://localhost:8080` with:
 | `SSL_ENABLED` | No | `false` | Enable TLS |
 | `SSL_KEY_STORE` | No | — | Path to keystore |
 | `SSL_KEY_STORE_PASSWORD` | No | — | Keystore password |
+| `SSL_KEY_STORE_TYPE` | No | `PKCS12` | Keystore format |
 | `SSL_TRUST_STORE` | No | — | Path to truststore (for mTLS) |
 | `SSL_TRUST_STORE_PASSWORD` | No | — | Truststore password |
+| `SSL_TRUST_STORE_TYPE` | No | `PKCS12` | Truststore format |
 | `ENCRYPTION_ACTIVE_KEY_ID` | No | `key1` | Active encryption key identifier |
 | `ENCRYPTION_KEY_1` | No | — | Base64-encoded AES-256 key |
 | `ENCRYPTION_KEY_2` | No | — | Base64-encoded AES-256 key (rotation) |
 | `JASYPT_ENCRYPTOR_PASSWORD` | No | — | Master password for Jasypt `ENC()` decryption |
 | `SERVER_PORT` | No | `8443` | Server port |
+| `OAUTH2_DEFAULT_TTL` | No | `3600` | Default token TTL in seconds |
+| `ADMIN_JWT_TTL` | No | `3600` | Admin JWT TTL in seconds |
+| `CACHE_REFRESH_INTERVAL_MS` | No | `30000` | Cache refresh interval in milliseconds |
 | `OAUTH2_ISSUER` | No | `https://localhost:8443` | JWT issuer claim |
 | `CORS_ALLOWED_ORIGINS` | No | `http://localhost:5173` | Allowed CORS origins |
+
+### LDAPS Trust Store
+
+For LDAPS with a custom CA, configure in `application.yml`:
+
+```yaml
+oauth2:
+  ldap:
+    trust-store: /path/to/truststore.p12
+    trust-store-password: changeit
+    trust-store-type: PKCS12
+```
+
+These properties have no env var mapping — edit `application.yml` directly.
 
 ### Build
 
