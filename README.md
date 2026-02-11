@@ -1,25 +1,22 @@
 # OAuth2 Authorization Server
 
-A lightweight OAuth2 Authorization Server with mutual TLS (mTLS) client authentication, RSA-signed JWT tokens, and a React admin UI.
+A lightweight OAuth2 Authorization Server with mutual TLS (mTLS) client authentication, RSA-signed JWT tokens, and an admin REST API.
 
 ## Features
 
 - **OAuth2 `client_credentials` grant** with mTLS client authentication
 - **RS256-signed JWTs** with key rotation support
 - **Admin API** secured by LDAP authentication + HS256 JWT sessions
-- **React admin UI** for managing clients, signing keys, and settings
 - **OpenID Connect Discovery** (`/.well-known/openid-configuration`) and **JWKS** (`/.well-known/jwks.json`)
 - **Field-level encryption** — RSA private keys are AES-256-GCM encrypted at rest in the database
 - **Key rotation** — multiple encryption keys with configurable active key; old data remains readable
 - **Health endpoint** (`/actuator/health`) for load balancer monitoring
 - **Dev mode** — run with zero infrastructure (no database, no LDAP, no TLS)
-- **Runtime UI config** — change server list without rebuilding the frontend
 
 ## Prerequisites
 
 - Java 21+
 - Maven 3.9+
-- Node.js 18+ and npm (for frontend build)
 - Oracle Database (production) — not needed in dev mode
 - LDAP server (production) — not needed in dev mode
 
@@ -28,7 +25,6 @@ A lightweight OAuth2 Authorization Server with mutual TLS (mTLS) client authenti
 No database or LDAP required:
 
 ```bash
-cd oauth2
 mvn spring-boot:run -Dspring-boot.run.profiles=dev -Dexec.skip=true
 ```
 
@@ -37,16 +33,6 @@ The server starts on `http://localhost:8080` with:
 - A signing key auto-generated and activated
 - A sample OAuth client seeded
 - All data in-memory (lost on restart)
-
-For the frontend dev server:
-
-```bash
-cd oauth2-ui
-npm install
-npm run dev
-```
-
-Opens at `http://localhost:5173`.
 
 ## Production Setup
 
@@ -80,7 +66,7 @@ Opens at `http://localhost:5173`.
 ### Build
 
 ```bash
-# Full build (backend + frontend)
+# Full build (backend + frontend from ../oauth2-ui)
 mvn package
 
 # Backend only
@@ -205,74 +191,24 @@ PUT /api/admin/settings/{key}     # Update
 POST /api/admin/reload            # Force cache refresh
 ```
 
-## Frontend (oauth2-ui)
-
-The React admin UI provides:
-
-- Server selector (multi-server support)
-- Dashboard overview
-- Client management (list, create, edit, delete)
-- Signing key management (generate, import, activate, delete)
-- Server settings management
-
-### Runtime Configuration
-
-Server list is configured at runtime via `public/config.json`:
-
-```json
-{
-  "servers": [
-    { "id": "local", "name": "Local Dev", "url": "https://localhost:8443" },
-    { "id": "prod", "name": "Production", "url": "https://auth.example.com" }
-  ]
-}
-```
-
-Change this file without rebuilding. Works with Docker volumes, Kubernetes ConfigMaps, etc.
-
-### Frontend Commands
-
-```bash
-npm run dev         # Start Vite dev server (port 5173)
-npm run build       # Type-check + production build
-npm run typecheck   # TypeScript type-check only
-npm run preview     # Preview production build
-```
-
 ## Project Structure
 
 ```
-oauth2/
-├── src/main/java/com/cal/oauth2/
-│   ├── cache/              # In-memory caches
-│   ├── config/             # Spring configuration
-│   ├── controller/
-│   │   ├── admin/          # Admin API controllers
-│   │   └── oauth/          # OAuth2 controllers
-│   ├── dto/                # Request/response DTOs (Java records)
-│   ├── entity/             # JPA entities
-│   ├── exception/          # Error handling
-│   ├── repository/         # Spring Data JPA repositories
-│   ├── security/           # Auth filters
-│   ├── service/            # Business logic
-│   └── util/               # Key generation, PEM encoding
-├── src/main/resources/
-│   ├── application.yml
-│   ├── application-dev.yml
-│   └── db/migration/       # Flyway SQL migrations
-└── pom.xml
-
-oauth2-ui/
-├── public/config.json      # Runtime server config
-├── src/
-│   ├── api/                # API client functions
-│   ├── components/         # React components
-│   ├── config/             # Server config loader
-│   ├── context/            # React contexts (Server, Auth)
-│   ├── hooks/              # Custom hooks (TanStack Query)
-│   ├── pages/              # Page components
-│   ├── router/             # React Router config
-│   └── types/              # TypeScript interfaces
-├── package.json
-└── vite.config.ts
+src/main/java/com/cal/oauth2/
+├── cache/              # In-memory caches
+├── config/             # Spring configuration
+├── controller/
+│   ├── admin/          # Admin API controllers
+│   └── oauth/          # OAuth2 controllers
+├── dto/                # Request/response DTOs (Java records)
+├── entity/             # JPA entities
+├── exception/          # Error handling
+├── repository/         # Spring Data JPA repositories
+├── security/           # Auth filters
+├── service/            # Business logic
+└── util/               # Key generation, PEM encoding
+src/main/resources/
+├── application.yml
+├── application-dev.yml
+└── db/migration/       # Flyway SQL migrations
 ```

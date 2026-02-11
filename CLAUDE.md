@@ -1,14 +1,13 @@
-# CLAUDE.md — OAuth2 Authorization Server
+# CLAUDE.md — OAuth2 Authorization Server (Backend)
 
 ## Project Overview
 
-OAuth2 Authorization Server with mTLS client authentication, LDAP-based admin login, and a React admin UI. Two repos: `oauth2` (Spring Boot backend) and `oauth2-ui` (React frontend).
+Spring Boot OAuth2 Authorization Server with mTLS client authentication, LDAP-based admin login, and an admin REST API. Paired with a separate React admin UI in `../oauth2-ui`.
 
 ## Tech Stack
 
-- **Backend:** Java 21, Spring Boot 3.4.2, Spring Security, Spring Data JPA, Flyway, Bouncy Castle, JJWT 0.12.6, Jasypt
-- **Database:** Oracle
-- **Frontend:** React 19, TypeScript 5.7, Vite 6, React Bootstrap, TanStack Query, Axios
+- Java 21, Spring Boot 3.4.2, Spring Security, Spring Data JPA, Flyway, Bouncy Castle, JJWT 0.12.6, Jasypt
+- Database: Oracle
 
 ## Package Structure
 
@@ -41,10 +40,10 @@ util/           — KeyPairGenerator, PemUtils
 ## Build & Run
 
 ```bash
-# Backend compile (skip UI build)
+# Compile (skip UI build)
 mvn compile -Dexec.skip=true
 
-# Full build (includes UI)
+# Full build (includes UI from ../oauth2-ui)
 mvn package
 
 # Run production (requires Oracle DB, LDAP, env vars)
@@ -53,11 +52,8 @@ java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 # Run dev mode (no infrastructure needed)
 mvn spring-boot:run -Dspring-boot.run.profiles=dev -Dexec.skip=true
 
-# Frontend dev server
-cd ../oauth2-ui && npm run dev
-
-# Frontend type check
-cd ../oauth2-ui && npm run typecheck
+# Tests
+mvn test -Dexec.skip=true
 ```
 
 ## Required Environment Variables (Production)
@@ -93,24 +89,10 @@ Flyway migrations in `src/main/resources/db/migration/`:
 | GET/PUT | `/api/admin/settings/**` | Admin JWT | Server settings |
 | POST | `/api/admin/reload` | Admin JWT | Force cache reload |
 
-## Frontend Structure (oauth2-ui)
-
-- Runtime server config via `/config.json` (no rebuild needed to change servers)
-- Routes: `/login`, `/` (dashboard), `/clients`, `/clients/new`, `/clients/:id`, `/signing-keys`, `/settings`
-- Per-server auth tokens stored in sessionStorage
-- Active server selection persisted in localStorage
-
-## Testing
-
-```bash
-# Backend tests
-mvn test -Dexec.skip=true
-```
-
 ## Common Patterns
 
 - DTOs are Java records (immutable)
-- Entity ↔ Response DTO mapping happens in controllers
+- Entity → Response DTO mapping happens in controllers
 - All writes go through services → repo.save() → cache.put()
 - `@Transactional` on service write methods
 - Errors use `OAuth2Exception` with `ErrorCode` enum
