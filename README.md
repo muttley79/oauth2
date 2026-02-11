@@ -154,7 +154,7 @@ RSA private keys stored in the `SIGNING_KEY` table are encrypted with AES-256-GC
 POST /oauth/token
 Content-Type: application/x-www-form-urlencoded
 
-grant_type=client_credentials&scope=openid
+grant_type=client_credentials&client_id=my-service&scope=openid
 ```
 Requires mTLS client certificate. Returns:
 ```json

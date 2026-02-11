@@ -28,6 +28,7 @@ public class TokenController {
     @PostMapping(value = "/oauth/token", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public ResponseEntity<TokenResponse> token(
             @RequestParam("grant_type") String grantType,
+            @RequestParam("client_id") String clientId,
             @RequestParam(value = "scope", required = false) String scope,
             Authentication authentication,
             HttpServletRequest request) {
@@ -36,7 +37,7 @@ public class TokenController {
         String clientIp = extractClientIp(request);
 
         try {
-            TokenIssuanceResult result = tokenService.issueToken(fingerprint, grantType, scope);
+            TokenIssuanceResult result = tokenService.issueToken(clientId, fingerprint, grantType, scope);
 
             log.atInfo()
                     .addKeyValue("event", "token_issued")
@@ -58,6 +59,7 @@ public class TokenController {
                     .addKeyValue("outcome", "failure")
                     .addKeyValue("error_code", ex.getErrorCode().getCode())
                     .addKeyValue("error_message", ex.getMessage())
+                    .addKeyValue("client_id", clientId)
                     .addKeyValue("grant_type", grantType)
                     .addKeyValue("requested_scope", scope)
                     .addKeyValue("client_ip", clientIp)

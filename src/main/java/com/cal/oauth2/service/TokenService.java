@@ -39,7 +39,7 @@ public class TokenService {
         this.issuer = issuer;
     }
 
-    public TokenIssuanceResult issueToken(String certFingerprint, String grantType, String requestedScope) {
+    public TokenIssuanceResult issueToken(String clientId, String certFingerprint, String grantType, String requestedScope) {
         if (!"client_credentials".equals(grantType)) {
             throw new OAuth2Exception(ErrorCode.UNSUPPORTED_GRANT_TYPE,
                     "Unsupported grant type: " + grantType);
@@ -48,6 +48,11 @@ public class TokenService {
         OAuthClient client = clientCache.getByFingerprint(certFingerprint)
                 .orElseThrow(() -> new OAuth2Exception(ErrorCode.INVALID_CLIENT,
                         "No client registered for this certificate", HttpStatus.UNAUTHORIZED));
+
+        if (!client.getClientId().equals(clientId)) {
+            throw new OAuth2Exception(ErrorCode.INVALID_CLIENT,
+                    "client_id does not match the certificate", HttpStatus.UNAUTHORIZED);
+        }
 
         if (!client.isEnabled()) {
             throw new OAuth2Exception(ErrorCode.INVALID_CLIENT,
