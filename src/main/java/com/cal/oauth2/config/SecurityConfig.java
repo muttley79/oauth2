@@ -26,10 +26,15 @@ public class SecurityConfig {
     @Order(0)
     public SecurityFilterChain actuatorFilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/actuator/health")
+                .securityMatcher("/actuator/health", "/actuator/loggers/**")
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/actuator/loggers/**").access(
+                                new org.springframework.security.web.access.expression.WebExpressionAuthorizationManager(
+                                        "hasIpAddress('127.0.0.1') or hasIpAddress('::1')"))
+                );
         return http.build();
     }
 

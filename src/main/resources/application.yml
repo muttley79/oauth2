@@ -59,7 +59,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,loggers
   endpoint:
     health:
       show-details: never

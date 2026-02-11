@@ -124,6 +124,7 @@ java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 | Order | Path Pattern | Authentication |
 |-------|-------------|----------------|
 | 0 | `/actuator/health` | None (public) |
+| 0 | `/actuator/loggers/**` | Localhost only |
 | 1 | `/oauth/**` | mTLS certificate |
 | 2 | `/.well-known/**` | None (public) |
 | 3 | `/api/admin/auth/**` | None (login endpoint) |
@@ -181,6 +182,17 @@ GET /.well-known/jwks.json
 GET /actuator/health
 ```
 Returns `{"status":"UP"}`.
+
+#### Runtime Log Level (localhost only)
+```bash
+# View current level
+curl http://localhost:8080/actuator/loggers/com.cal.oauth2
+
+# Change level
+curl -X POST http://localhost:8080/actuator/loggers/com.cal.oauth2 \
+  -H "Content-Type: application/json" -d '{"configuredLevel":"DEBUG"}'
+```
+Restricted to `127.0.0.1` / `::1` — remote requests get 403.
 
 ### Admin API
 
