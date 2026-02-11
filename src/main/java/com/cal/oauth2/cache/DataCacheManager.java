@@ -77,10 +77,12 @@ public class DataCacheManager {
 
         try {
             refreshAll();
-            log.debug("Cache refreshed: {} clients, {} signing keys, {} settings",
+            log.info("Cache refreshed from database: {} clients, {} signing keys, {} settings",
                     clientCache.size(), signingKeyCache.size(), settingCache.size());
         } catch (Exception e) {
-            log.warn("Failed to refresh cache from database, serving from stale cache", e);
+            String rootMessage = extractRootCauseMessage(e);
+            log.warn("Cache refresh from database failed ({}), continuing to serve from in-memory cache",
+                    rootMessage);
         }
     }
 
@@ -164,5 +166,14 @@ public class DataCacheManager {
 
     private boolean isDevMode() {
         return activeProfile != null && activeProfile.contains("dev");
+    }
+
+    private String extractRootCauseMessage(Throwable e) {
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        String message = root.getMessage();
+        return message != null ? message : root.getClass().getSimpleName();
     }
 }
