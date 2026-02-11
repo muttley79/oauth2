@@ -1,0 +1,1 @@
+ALTER TABLE SIGNING_KEY ADD encryption_key_id VARCHAR2(50);

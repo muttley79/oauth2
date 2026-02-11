@@ -1,0 +1,24 @@
+server:
+  port: 8080
+  ssl:
+    enabled: false
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+  ldap:
+    urls: ldap://unused
+
+oauth2:
+  issuer: http://localhost:8080
+  admin:
+    jwt-secret: dev-only-secret-key-minimum-32-characters-long-for-hmac
+  ldap:
+    dev-mode: true
+  encryption:
+    active-key-id: dev-key
+    keys:
+      dev-key: ZGV2LW9ubHktYWVzLWtleS0xMjM0NTY3ODkwYWJjZGVm

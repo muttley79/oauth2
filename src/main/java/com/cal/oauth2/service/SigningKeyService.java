@@ -1,0 +1,238 @@
+package com.cal.oauth2.service;
+
+import com.cal.oauth2.cache.SigningKeyCache;
+import com.cal.oauth2.dto.request.SigningKeyImportRequest;
+import com.cal.oauth2.entity.SigningKey;
+import com.cal.oauth2.exception.ErrorCode;
+import com.cal.oauth2.exception.OAuth2Exception;
+import com.cal.oauth2.repository.SigningKeyRepository;
+import com.cal.oauth2.util.KeyPairGenerator;
+import com.cal.oauth2.util.PemUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.KeyPair;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class SigningKeyService {
+
+    private final Optional<SigningKeyRepository> keyRepo;
+    private final SigningKeyCache signingKeyCache;
+    private final FieldEncryptionService encryptionService;
+
+    public SigningKeyService(Optional<SigningKeyRepository> keyRepo,
+                             SigningKeyCache signingKeyCache,
+                             FieldEncryptionService encryptionService) {
+        this.keyRepo = keyRepo;
+        this.signingKeyCache = signingKeyCache;
+        this.encryptionService = encryptionService;
+    }
+
+    public List<SigningKey> getAllKeys() {
+        return signingKeyCache.getAll();
+    }
+
+    public SigningKey getByKid(String kid) {
+        return signingKeyCache.getByKid(kid)
+                .orElseThrow(() -> new OAuth2Exception(ErrorCode.NOT_FOUND,
+                        "Signing key not found: " + kid, HttpStatus.NOT_FOUND));
+    }
+
+    @Transactional
+    public SigningKey generateKey(String kid, boolean activate) {
+        if (keyRepo.isPresent() && keyRepo.get().existsByKid(kid)) {
+            throw new OAuth2Exception(ErrorCode.CONFLICT,
+                    "Signing key already exists with kid: " + kid, HttpStatus.CONFLICT);
+        }
+        if (keyRepo.isEmpty() && signingKeyCache.getByKid(kid).isPresent()) {
+            throw new OAuth2Exception(ErrorCode.CONFLICT,
+                    "Signing key already exists with kid: " + kid, HttpStatus.CONFLICT);
+        }
+
+        KeyPair keyPair = KeyPairGenerator.generateRsa2048();
+        String publicKeyPem = PemUtils.encodePublicKey(keyPair.getPublic());
+        String privateKeyPem = PemUtils.encodePrivateKey(keyPair.getPrivate());
+
+        SigningKey key = new SigningKey();
+        key.setId(UUID.randomUUID().toString());
+        key.setKid(kid);
+        key.setAlgorithm("RS256");
+        key.setPublicKeyPem(publicKeyPem);
+        key.setActive(false);
+        key.setCreatedAt(Instant.now());
+
+        if (keyRepo.isPresent()) {
+            // Encrypt private key before persisting to DB
+            String activeKeyId = encryptionService.getActiveKeyId();
+            if (activeKeyId != null) {
+                key.setPrivateKeyPem(encryptionService.encrypt(privateKeyPem));
+                key.setEncryptionKeyId(activeKeyId);
+            } else {
+                key.setPrivateKeyPem(privateKeyPem);
+            }
+
+            if (activate) {
+                keyRepo.get().deactivateAll();
+                key.setActive(true);
+            }
+            keyRepo.get().save(key);
+
+            // Put decrypted version into cache
+            key.setPrivateKeyPem(privateKeyPem);
+            if (activate) {
+                signingKeyCache.loadAll(loadAndDecryptAll());
+            } else {
+                signingKeyCache.put(key);
+            }
+        } else {
+            // Dev mode: cache only
+            key.setPrivateKeyPem(privateKeyPem);
+            if (activate) {
+                deactivateAllInCache();
+                key.setActive(true);
+            }
+            signingKeyCache.put(key);
+        }
+
+        return key;
+    }
+
+    @Transactional
+    public SigningKey importKey(SigningKeyImportRequest request) {
+        if (keyRepo.isPresent() && keyRepo.get().existsByKid(request.kid())) {
+            throw new OAuth2Exception(ErrorCode.CONFLICT,
+                    "Signing key already exists with kid: " + request.kid(), HttpStatus.CONFLICT);
+        }
+        if (keyRepo.isEmpty() && signingKeyCache.getByKid(request.kid()).isPresent()) {
+            throw new OAuth2Exception(ErrorCode.CONFLICT,
+                    "Signing key already exists with kid: " + request.kid(), HttpStatus.CONFLICT);
+        }
+
+        // Validate key format
+        PemUtils.decodePublicKey(request.publicKeyPem());
+        PemUtils.decodePrivateKey(request.privateKeyPem());
+
+        SigningKey key = new SigningKey();
+        key.setId(UUID.randomUUID().toString());
+        key.setKid(request.kid());
+        key.setAlgorithm("RS256");
+        key.setPublicKeyPem(request.publicKeyPem());
+        key.setActive(false);
+        key.setCreatedAt(Instant.now());
+
+        boolean activate = request.active() != null && request.active();
+
+        if (keyRepo.isPresent()) {
+            // Encrypt private key before persisting
+            String activeKeyId = encryptionService.getActiveKeyId();
+            if (activeKeyId != null) {
+                key.setPrivateKeyPem(encryptionService.encrypt(request.privateKeyPem()));
+                key.setEncryptionKeyId(activeKeyId);
+            } else {
+                key.setPrivateKeyPem(request.privateKeyPem());
+            }
+
+            if (activate) {
+                keyRepo.get().deactivateAll();
+                key.setActive(true);
+            }
+            keyRepo.get().save(key);
+
+            // Put decrypted version into cache
+            key.setPrivateKeyPem(request.privateKeyPem());
+            if (activate) {
+                signingKeyCache.loadAll(loadAndDecryptAll());
+            } else {
+                signingKeyCache.put(key);
+            }
+        } else {
+            // Dev mode: cache only
+            key.setPrivateKeyPem(request.privateKeyPem());
+            if (activate) {
+                deactivateAllInCache();
+                key.setActive(true);
+            }
+            signingKeyCache.put(key);
+        }
+
+        return key;
+    }
+
+    @Transactional
+    public SigningKey activate(String kid) {
+        if (keyRepo.isPresent()) {
+            SigningKey key = keyRepo.get().findByKid(kid)
+                    .orElseThrow(() -> new OAuth2Exception(ErrorCode.NOT_FOUND,
+                            "Signing key not found: " + kid, HttpStatus.NOT_FOUND));
+
+            keyRepo.get().deactivateAll();
+            key.setActive(true);
+            keyRepo.get().save(key);
+            signingKeyCache.loadAll(loadAndDecryptAll());
+            return signingKeyCache.getByKid(kid).orElse(key);
+        } else {
+            // Dev mode: cache only
+            SigningKey key = signingKeyCache.getByKid(kid)
+                    .orElseThrow(() -> new OAuth2Exception(ErrorCode.NOT_FOUND,
+                            "Signing key not found: " + kid, HttpStatus.NOT_FOUND));
+            deactivateAllInCache();
+            key.setActive(true);
+            signingKeyCache.put(key);
+            return key;
+        }
+    }
+
+    @Transactional
+    public void deleteKey(String kid) {
+        if (keyRepo.isPresent()) {
+            SigningKey key = keyRepo.get().findByKid(kid)
+                    .orElseThrow(() -> new OAuth2Exception(ErrorCode.NOT_FOUND,
+                            "Signing key not found: " + kid, HttpStatus.NOT_FOUND));
+
+            if (key.isActive()) {
+                throw new OAuth2Exception(ErrorCode.INVALID_REQUEST,
+                        "Cannot delete the active signing key", HttpStatus.BAD_REQUEST);
+            }
+
+            keyRepo.get().delete(key);
+            signingKeyCache.remove(kid);
+        } else {
+            // Dev mode: cache only
+            SigningKey key = signingKeyCache.getByKid(kid)
+                    .orElseThrow(() -> new OAuth2Exception(ErrorCode.NOT_FOUND,
+                            "Signing key not found: " + kid, HttpStatus.NOT_FOUND));
+
+            if (key.isActive()) {
+                throw new OAuth2Exception(ErrorCode.INVALID_REQUEST,
+                        "Cannot delete the active signing key", HttpStatus.BAD_REQUEST);
+            }
+            signingKeyCache.remove(kid);
+        }
+    }
+
+    private List<SigningKey> loadAndDecryptAll() {
+        List<SigningKey> keys = keyRepo.get().findAll();
+        for (SigningKey key : keys) {
+            if (key.getEncryptionKeyId() != null && key.getPrivateKeyPem() != null) {
+                String decrypted = encryptionService.decrypt(
+                        key.getPrivateKeyPem(), key.getEncryptionKeyId());
+                key.setPrivateKeyPem(decrypted);
+            }
+        }
+        return keys;
+    }
+
+    private void deactivateAllInCache() {
+        for (SigningKey k : signingKeyCache.getAll()) {
+            if (k.isActive()) {
+                k.setActive(false);
+                signingKeyCache.put(k);
+            }
+        }
+    }
+}

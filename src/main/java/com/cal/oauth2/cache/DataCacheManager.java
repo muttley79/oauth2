@@ -1,0 +1,168 @@
+package com.cal.oauth2.cache;
+
+import com.cal.oauth2.entity.OAuthClient;
+import com.cal.oauth2.entity.ServerSetting;
+import com.cal.oauth2.entity.SigningKey;
+import com.cal.oauth2.repository.OAuthClientRepository;
+import com.cal.oauth2.repository.ServerSettingRepository;
+import com.cal.oauth2.repository.SigningKeyRepository;
+import com.cal.oauth2.service.FieldEncryptionService;
+import com.cal.oauth2.util.KeyPairGenerator;
+import com.cal.oauth2.util.PemUtils;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.security.KeyPair;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+@Component
+public class DataCacheManager {
+
+    private static final Logger log = LoggerFactory.getLogger(DataCacheManager.class);
+
+    private final ClientCache clientCache;
+    private final SigningKeyCache signingKeyCache;
+    private final SettingCache settingCache;
+    private final Optional<OAuthClientRepository> clientRepo;
+    private final Optional<SigningKeyRepository> keyRepo;
+    private final Optional<ServerSettingRepository> settingRepo;
+    private final FieldEncryptionService encryptionService;
+
+    @Value("${spring.profiles.active:}")
+    private String activeProfile;
+
+    public DataCacheManager(ClientCache clientCache,
+                            SigningKeyCache signingKeyCache,
+                            SettingCache settingCache,
+                            Optional<OAuthClientRepository> clientRepo,
+                            Optional<SigningKeyRepository> keyRepo,
+                            Optional<ServerSettingRepository> settingRepo,
+                            FieldEncryptionService encryptionService) {
+        this.clientCache = clientCache;
+        this.signingKeyCache = signingKeyCache;
+        this.settingCache = settingCache;
+        this.clientRepo = clientRepo;
+        this.keyRepo = keyRepo;
+        this.settingRepo = settingRepo;
+        this.encryptionService = encryptionService;
+    }
+
+    @PostConstruct
+    public void initialLoad() {
+        if (isDevMode()) {
+            log.warn("DEV MODE: All data is in-memory only and will be lost on restart");
+            seedDevData();
+            return;
+        }
+
+        log.info("Loading initial data from database into cache...");
+        refreshAll();
+        log.info("Cache initialized: {} clients, {} signing keys, {} settings",
+                clientCache.size(), signingKeyCache.size(), settingCache.size());
+    }
+
+    @Scheduled(fixedDelayString = "${oauth2.cache.refresh-interval-ms:30000}")
+    public void scheduledRefresh() {
+        if (isDevMode()) {
+            return;
+        }
+
+        try {
+            refreshAll();
+            log.debug("Cache refreshed: {} clients, {} signing keys, {} settings",
+                    clientCache.size(), signingKeyCache.size(), settingCache.size());
+        } catch (Exception e) {
+            log.warn("Failed to refresh cache from database, serving from stale cache", e);
+        }
+    }
+
+    public Map<String, Integer> forceReload() {
+        if (!isDevMode()) {
+            refreshAll();
+        }
+        return Map.of(
+                "clientsLoaded", clientCache.size(),
+                "keysLoaded", signingKeyCache.size(),
+                "settingsLoaded", settingCache.size()
+        );
+    }
+
+    private void refreshAll() {
+        clientRepo.ifPresent(repo -> {
+            List<OAuthClient> clients = repo.findAll();
+            clientCache.loadAll(clients);
+        });
+
+        keyRepo.ifPresent(repo -> {
+            List<SigningKey> keys = repo.findAll();
+            // Decrypt private keys that are encrypted
+            for (SigningKey key : keys) {
+                if (key.getEncryptionKeyId() != null && key.getPrivateKeyPem() != null) {
+                    try {
+                        String decrypted = encryptionService.decrypt(
+                                key.getPrivateKeyPem(), key.getEncryptionKeyId());
+                        key.setPrivateKeyPem(decrypted);
+                    } catch (Exception e) {
+                        log.error("Failed to decrypt private key for kid={}, encryptionKeyId={}",
+                                key.getKid(), key.getEncryptionKeyId(), e);
+                    }
+                }
+            }
+            signingKeyCache.loadAll(keys);
+        });
+
+        settingRepo.ifPresent(repo -> {
+            List<ServerSetting> settings = repo.findAll();
+            settingCache.loadAll(settings);
+        });
+    }
+
+    private void seedDevData() {
+        // Generate a default signing key
+        KeyPair keyPair = KeyPairGenerator.generateRsa2048();
+        SigningKey devKey = new SigningKey();
+        devKey.setId(UUID.randomUUID().toString());
+        devKey.setKid("dev-key-1");
+        devKey.setAlgorithm("RS256");
+        devKey.setPublicKeyPem(PemUtils.encodePublicKey(keyPair.getPublic()));
+        devKey.setPrivateKeyPem(PemUtils.encodePrivateKey(keyPair.getPrivate()));
+        devKey.setActive(true);
+        devKey.setCreatedAt(Instant.now());
+        signingKeyCache.loadAll(List.of(devKey));
+
+        // Seed a sample client
+        OAuthClient devClient = new OAuthClient();
+        devClient.setId(UUID.randomUUID().toString());
+        devClient.setClientId("dev-client");
+        devClient.setClientName("Dev Test Client");
+        devClient.setCertFingerprintSha256("0000000000000000000000000000000000000000000000000000000000000000");
+        devClient.setScopes("openid profile");
+        devClient.setEnabled(true);
+        devClient.setCreatedAt(Instant.now());
+        devClient.setUpdatedAt(Instant.now());
+        clientCache.loadAll(List.of(devClient));
+
+        // Seed default settings
+        ServerSetting ttlSetting = new ServerSetting();
+        ttlSetting.setKey("default_token_ttl_seconds");
+        ttlSetting.setValue("3600");
+        ttlSetting.setDescription("Default access token TTL in seconds");
+        ttlSetting.setUpdatedAt(Instant.now());
+        settingCache.loadAll(List.of(ttlSetting));
+
+        log.info("Dev mode cache seeded: {} clients, {} signing keys, {} settings",
+                clientCache.size(), signingKeyCache.size(), settingCache.size());
+    }
+
+    private boolean isDevMode() {
+        return activeProfile != null && activeProfile.contains("dev");
+    }
+}
