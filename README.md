@@ -6,10 +6,12 @@ A lightweight OAuth2 Authorization Server with mutual TLS (mTLS) client authenti
 
 - **OAuth2 `client_credentials` grant** with mTLS client authentication
 - **RS256-signed JWTs** with key rotation support
-- **Admin API** secured by LDAP authentication + HS256 JWT sessions
+- **Admin API** secured by LDAP (Active Directory) authentication + HS256 JWT sessions
+- **AD group-based access control** — admin login requires membership in configured groups
 - **OpenID Connect Discovery** (`/.well-known/openid-configuration`) and **JWKS** (`/.well-known/jwks.json`)
 - **Field-level encryption** — RSA private keys are AES-256-GCM encrypted at rest in the database
 - **Key rotation** — multiple encryption keys with configurable active key; old data remains readable
+- **Audit logging** — structured INFO-level logs for token issuance, admin login, and all admin CRUD operations
 - **Health endpoint** (`/actuator/health`) for load balancer monitoring
 - **Dev mode** — run with zero infrastructure (no database, no LDAP, no TLS)
 
@@ -18,7 +20,7 @@ A lightweight OAuth2 Authorization Server with mutual TLS (mTLS) client authenti
 - Java 21+
 - Maven 3.9+
 - Oracle Database (production) — not needed in dev mode
-- LDAP server (production) — not needed in dev mode
+- Active Directory / LDAP server (production) — not needed in dev mode
 
 ## Quick Start (Dev Mode)
 
@@ -36,37 +38,49 @@ The server starts on `http://localhost:8080` with:
 
 ## Production Setup
 
-### Environment Variables
+### Configuration
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `ADMIN_JWT_SECRET` | Yes | — | HS256 secret for admin JWTs (min 32 characters) |
-| `DB_URL` | No | `jdbc:oracle:thin:@localhost:1521/XEPDB1` | Oracle JDBC URL |
-| `DB_USERNAME` | No | `oauth2` | Database username |
-| `DB_PASSWORD` | No | `oauth2` | Database password |
-| `LDAP_URL` | No | `ldap://localhost:389` | LDAP server URL |
-| `LDAP_BASE_DN` | No | `dc=example,dc=com` | LDAP base DN |
-| `LDAP_BIND_DN` | No | — | LDAP bind DN (optional) |
-| `LDAP_BIND_PASSWORD` | No | — | LDAP bind password (optional) |
-| `LDAP_USER_SEARCH_BASE` | No | `ou=people` | LDAP user search base |
-| `LDAP_USER_SEARCH_FILTER` | No | `(uid={0})` | LDAP user search filter |
-| `SSL_ENABLED` | No | `false` | Enable TLS |
-| `SSL_KEY_STORE` | No | — | Path to keystore |
-| `SSL_KEY_STORE_PASSWORD` | No | — | Keystore password |
-| `SSL_KEY_STORE_TYPE` | No | `PKCS12` | Keystore format |
-| `SSL_TRUST_STORE` | No | — | Path to truststore (for mTLS) |
-| `SSL_TRUST_STORE_PASSWORD` | No | — | Truststore password |
-| `SSL_TRUST_STORE_TYPE` | No | `PKCS12` | Truststore format |
-| `ENCRYPTION_ACTIVE_KEY_ID` | No | `key1` | Active encryption key identifier |
-| `ENCRYPTION_KEY_1` | No | — | Base64-encoded AES-256 key |
-| `ENCRYPTION_KEY_2` | No | — | Base64-encoded AES-256 key (rotation) |
-| `JASYPT_ENCRYPTOR_PASSWORD` | No | — | Master password for Jasypt `ENC()` decryption |
-| `SERVER_PORT` | No | `8443` | Server port |
-| `OAUTH2_DEFAULT_TTL` | No | `3600` | Default token TTL in seconds |
-| `ADMIN_JWT_TTL` | No | `3600` | Admin JWT TTL in seconds |
-| `CACHE_REFRESH_INTERVAL_MS` | No | `30000` | Cache refresh interval in milliseconds |
-| `OAUTH2_ISSUER` | No | `https://localhost:8443` | JWT issuer claim |
-| `CORS_ALLOWED_ORIGINS` | No | `http://localhost:5173` | Allowed CORS origins |
+All configuration is in `application.yml`. Sensitive values should be wrapped with Jasypt `ENC(...)` and the master password provided via the `JASYPT_ENCRYPTOR_PASSWORD` environment variable.
+
+| Environment Variable | Required | Description |
+|----------------------|----------|-------------|
+| `JASYPT_ENCRYPTOR_PASSWORD` | Yes | Master password for decrypting `ENC(...)` values in `application.yml` |
+
+#### Key `application.yml` sections
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
+    username: oauth2
+    password: ENC(...)          # Jasypt-encrypted
+  ldap:
+    urls: ldap://your-ad-server:389
+    base: dc=corp,dc=com
+    username:                   # bind DN (optional)
+    password:                   # bind password (optional)
+
+oauth2:
+  issuer: https://your-domain.com
+  admin:
+    jwt-secret: ENC(...)        # Jasypt-encrypted, min 32 chars
+    jwt-ttl-seconds: 3600
+  ldap:
+    user-search-base:           # relative to spring.ldap.base
+    required-group-dns:         # AD groups required for admin login
+      - CN=OAuth2Admins,OU=Groups,DC=corp,DC=com
+  encryption:
+    active-key-id: key1
+    keys:
+      - id: key1
+        value: ENC(...)         # Base64-encoded AES-256 key, Jasypt-encrypted
+      - id: key2
+        value: ENC(...)         # rotation key
+```
+
+### LDAP / Active Directory
+
+Admin login authenticates via **sAMAccountName** against Active Directory. If `required-group-dns` is configured, the user's `memberOf` attribute is checked — they must be a member of at least one listed group to log in.
 
 ### LDAPS Trust Store
 
@@ -79,8 +93,6 @@ oauth2:
     trust-store-password: changeit
     trust-store-type: PKCS12
 ```
-
-These properties have no env var mapping — edit `application.yml` directly.
 
 ### Build
 
@@ -95,7 +107,7 @@ mvn package -Dexec.skip=true
 ### Run
 
 ```bash
-export ADMIN_JWT_SECRET="your-secret-at-least-32-characters-long"
+export JASYPT_ENCRYPTOR_PASSWORD="your-master-password"
 java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 ```
 
@@ -105,7 +117,7 @@ java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 
 **OAuth2 clients** authenticate via mTLS. The server extracts the client certificate's SHA-256 fingerprint and matches it against registered clients.
 
-**Admin users** authenticate via LDAP and receive an HS256-signed JWT for subsequent API calls.
+**Admin users** authenticate via LDAP (sAMAccountName) with AD group membership verification, then receive an HS256-signed JWT for subsequent API calls.
 
 ### Security Filter Chains
 
@@ -122,6 +134,7 @@ java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 - **Oracle Database** with Flyway migrations
 - **In-memory caches** (ConcurrentHashMap) refreshed from DB every 30 seconds
 - All reads served from cache; writes go to DB then update cache
+- Cache refresh logs at INFO level; DB failures log a clean one-liner and continue serving from memory
 
 ### Field Encryption
 

@@ -21,4 +21,5 @@ oauth2:
   encryption:
     active-key-id: dev-key
     keys:
-      dev-key: ZGV2LW9ubHktYWVzLWtleS0xMjM0NTY3ODkwYWJjZGVm
+      - id: dev-key
+        value: ZGV2LW9ubHktYWVzLWtleS0xMjM0NTY3ODkwYWJjZGVm

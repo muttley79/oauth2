@@ -34,16 +34,13 @@ public class FieldEncryptionService {
 
     @PostConstruct
     public void init() {
-        Map<String, String> keys = properties.getKeys();
-        if (keys == null || keys.isEmpty()) {
+        Map<String, String> keys = properties.getKeysAsMap();
+        if (keys.isEmpty()) {
             log.warn("No encryption keys configured under oauth2.encryption.keys");
             return;
         }
 
         for (Map.Entry<String, String> entry : keys.entrySet()) {
-            if (entry.getValue() == null || entry.getValue().isEmpty()) {
-                continue;
-            }
             byte[] decoded = Base64.getDecoder().decode(entry.getValue());
             SecretKey secretKey = new SecretKeySpec(decoded, "AES");
             keyMap.put(entry.getKey(), secretKey);

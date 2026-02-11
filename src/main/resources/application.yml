@@ -1,20 +1,20 @@
 server:
-  port: ${SERVER_PORT:8443}
+  port: 8443
   ssl:
-    enabled: ${SSL_ENABLED:false}
-    key-store: ${SSL_KEY_STORE:}
-    key-store-password: ${SSL_KEY_STORE_PASSWORD:}
-    key-store-type: ${SSL_KEY_STORE_TYPE:PKCS12}
-    trust-store: ${SSL_TRUST_STORE:}
-    trust-store-password: ${SSL_TRUST_STORE_PASSWORD:}
-    trust-store-type: ${SSL_TRUST_STORE_TYPE:PKCS12}
+    enabled: false
+    key-store:
+    key-store-password:
+    key-store-type: PKCS12
+    trust-store:
+    trust-store-password:
+    trust-store-type: PKCS12
     client-auth: want
 
 spring:
   datasource:
-    url: ${DB_URL:jdbc:oracle:thin:@localhost:1521/XEPDB1}
-    username: ${DB_USERNAME:oauth2}
-    password: ${DB_PASSWORD:oauth2}
+    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
+    username: oauth2
+    password: oauth2
     driver-class-name: oracle.jdbc.OracleDriver
   jpa:
     hibernate:
@@ -26,32 +26,34 @@ spring:
     enabled: true
     locations: classpath:db/migration
   ldap:
-    urls: ${LDAP_URL:ldap://localhost:389}
-    base: ${LDAP_BASE_DN:dc=example,dc=com}
-    username: ${LDAP_BIND_DN:}
-    password: ${LDAP_BIND_PASSWORD:}
+    urls: ldap://localhost:389
+    base: dc=example,dc=com
+    username:
+    password:
 
 oauth2:
-  issuer: ${OAUTH2_ISSUER:https://localhost:8443}
-  default-token-ttl-seconds: ${OAUTH2_DEFAULT_TTL:3600}
+  issuer: https://localhost:8443
+  default-token-ttl-seconds: 3600
   admin:
-    jwt-secret: ${ADMIN_JWT_SECRET}
-    jwt-ttl-seconds: ${ADMIN_JWT_TTL:3600}
+    jwt-secret: changeme
+    jwt-ttl-seconds: 3600
   ldap:
     trust-store:
     trust-store-password:
     trust-store-type: PKCS12
-    user-search-base: ${LDAP_USER_SEARCH_BASE:ou=people}
-    user-search-filter: ${LDAP_USER_SEARCH_FILTER:(uid={0})}
+    user-search-base:
+    required-group-dns: []
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    allowed-origins: http://localhost:5173
   cache:
-    refresh-interval-ms: ${CACHE_REFRESH_INTERVAL_MS:30000}
+    refresh-interval-ms: 30000
   encryption:
-    active-key-id: ${ENCRYPTION_ACTIVE_KEY_ID:key1}
+    active-key-id: key1
     keys:
-      key1: ${ENCRYPTION_KEY_1:}
-      key2: ${ENCRYPTION_KEY_2:}
+      - id: key1
+        value:
+      - id: key2
+        value:
 
 management:
   endpoints:

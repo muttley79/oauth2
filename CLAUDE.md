@@ -56,18 +56,13 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev -Dexec.skip=true
 mvn test -Dexec.skip=true
 ```
 
-## Required Environment Variables (Production)
+## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `ADMIN_JWT_SECRET` | **Required.** HS256 secret for admin JWTs (min 32 chars). No default — app fails without it. |
-| `DB_URL` | Oracle JDBC URL (default: `jdbc:oracle:thin:@localhost:1521/XEPDB1`) |
-| `DB_USERNAME` / `DB_PASSWORD` | Database credentials |
-| `LDAP_URL` | LDAP server URL |
-| `LDAP_BASE_DN` | LDAP base DN |
-| `ENCRYPTION_ACTIVE_KEY_ID` | Active AES encryption key ID (default: `key1`) |
-| `ENCRYPTION_KEY_1` / `ENCRYPTION_KEY_2` | Base64-encoded AES-256 keys for field encryption |
-| `JASYPT_ENCRYPTOR_PASSWORD` | Master password for Jasypt `ENC(...)` value decryption |
+| `JASYPT_ENCRYPTOR_PASSWORD` | **Required.** Master password for Jasypt `ENC(...)` value decryption |
+
+All other configuration is in `application.yml` (or overridden via Spring Boot externalized config). Sensitive values in `application.yml` should use Jasypt `ENC(...)` wrappers.
 
 ## Database Migrations
 
