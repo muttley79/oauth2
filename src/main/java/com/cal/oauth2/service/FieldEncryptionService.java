@@ -41,6 +41,9 @@ public class FieldEncryptionService {
         }
 
         for (Map.Entry<String, String> entry : keys.entrySet()) {
+            if (entry.getValue() == null || entry.getValue().isEmpty()) {
+                continue;
+            }
             byte[] decoded = Base64.getDecoder().decode(entry.getValue());
             SecretKey secretKey = new SecretKeySpec(decoded, "AES");
             keyMap.put(entry.getKey(), secretKey);

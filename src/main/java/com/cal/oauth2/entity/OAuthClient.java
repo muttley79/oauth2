@@ -26,6 +26,9 @@ public class OAuthClient {
     @Column(name = "cert_fingerprint_sha256", nullable = false, length = 64)
     private String certFingerprintSha256;
 
+    @Column(name = "cert_pem", columnDefinition = "CLOB")
+    private String certPem;
+
     @Column(name = "scopes", length = 1000)
     private String scopes;
 
@@ -67,6 +70,9 @@ public class OAuthClient {
 
     public String getCertFingerprintSha256() { return certFingerprintSha256; }
     public void setCertFingerprintSha256(String certFingerprintSha256) { this.certFingerprintSha256 = certFingerprintSha256; }
+
+    public String getCertPem() { return certPem; }
+    public void setCertPem(String certPem) { this.certPem = certPem; }
 
     public String getScopes() { return scopes; }
     public void setScopes(String scopes) { this.scopes = scopes; }

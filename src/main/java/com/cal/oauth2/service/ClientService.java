@@ -50,6 +50,7 @@ public class ClientService {
         client.setClientId(request.clientId());
         client.setClientName(request.clientName());
         client.setCertFingerprintSha256(request.certFingerprintSha256().toLowerCase());
+        client.setCertPem(request.certPem());
         client.setScopes(request.scopes());
         client.setEnabled(request.enabled() != null ? request.enabled() : true);
         client.setTokenTtlSeconds(request.tokenTtlSeconds());
@@ -86,6 +87,9 @@ public class ClientService {
         }
         if (request.certFingerprintSha256() != null) {
             client.setCertFingerprintSha256(request.certFingerprintSha256().toLowerCase());
+        }
+        if (request.certPem() != null) {
+            client.setCertPem(request.certPem());
         }
         if (request.scopes() != null) {
             client.setScopes(request.scopes());
