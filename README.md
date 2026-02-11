@@ -132,7 +132,7 @@ java -jar target/oauth2-server-1.0.0-SNAPSHOT.jar
 
 ### Data Layer
 
-- **Oracle Database** with Flyway migrations
+- **Oracle Database** — DDL scripts managed externally; JPA validates schema on startup (`ddl-auto: validate`)
 - **In-memory caches** (ConcurrentHashMap) refreshed from DB every 30 seconds
 - All reads served from cache; writes go to DB then update cache
 - Cache refresh logs at INFO level; DB failures log a clean one-liner and continue serving from memory
@@ -253,6 +253,5 @@ src/main/java/com/cal/oauth2/
 └── util/               # Key generation, PEM encoding
 src/main/resources/
 ├── application.yml
-├── application-dev.yml
-└── db/migration/       # Flyway SQL migrations
+└── application-dev.yml
 ```

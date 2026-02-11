@@ -22,9 +22,6 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.OracleDialect
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
   ldap:
     urls: ldap://localhost:389
     base: dc=example,dc=com

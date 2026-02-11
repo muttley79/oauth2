@@ -6,7 +6,7 @@ Spring Boot OAuth2 Authorization Server with mTLS client authentication, LDAP-ba
 
 ## Tech Stack
 
-- Java 21, Spring Boot 3.4.2, Spring Security, Spring Data JPA, Flyway, Bouncy Castle, JJWT 0.12.6, Jasypt
+- Java 21, Spring Boot 3.4.2, Spring Security, Spring Data JPA, Bouncy Castle, JJWT 0.12.6, Jasypt
 - Database: Oracle
 
 ## Package Structure
@@ -64,11 +64,9 @@ mvn test -Dexec.skip=true
 
 All other configuration is in `application.yml` (or overridden via Spring Boot externalized config). Sensitive values in `application.yml` should use Jasypt `ENC(...)` wrappers.
 
-## Database Migrations
+## Database
 
-Flyway migrations in `src/main/resources/db/migration/`:
-- `V1__initial_schema.sql` — Creates OAUTH_CLIENT, SIGNING_KEY, SERVER_SETTING tables
-- `V2__add_encryption_key_id.sql` — Adds `encryption_key_id` column to SIGNING_KEY
+DDL scripts are managed externally. Tables: `OAUTH_CLIENT`, `SIGNING_KEY`, `SERVER_SETTING`. JPA is set to `ddl-auto: validate` — the app validates the schema on startup but never modifies it.
 
 ## API Endpoints
 
