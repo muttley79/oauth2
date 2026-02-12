@@ -57,6 +57,7 @@ public class LdapAuthService {
 
         try {
             LdapTemplate ldapTemplate = new LdapTemplate(contextSource.get());
+            ldapTemplate.setIgnorePartialResultException(true);
             ldapTemplate.afterPropertiesSet();
 
             log.debug("LDAP authenticate: base='{}', contextBase='{}', filter='(sAMAccountName={})'",
@@ -67,6 +68,16 @@ public class LdapAuthService {
                             .base(userSearchBase)
                             .where("sAMAccountName").is(username),
                     password);
+        } catch (Exception e) {
+            log.warn("LDAP authentication failed for user '{}': {}", username, extractMessage(e));
+            return Optional.empty();
+        }
+
+        // Authentication succeeded — look up display name and group membership
+        try {
+            LdapTemplate ldapTemplate = new LdapTemplate(contextSource.get());
+            ldapTemplate.setIgnorePartialResultException(true);
+            ldapTemplate.afterPropertiesSet();
 
             LdapUserInfo userInfo = lookupUserInfo(username, ldapTemplate);
 
@@ -82,8 +93,8 @@ public class LdapAuthService {
                     ? userInfo.displayName : username;
             return Optional.of(displayName);
         } catch (Exception e) {
-            log.warn("LDAP authentication failed for user '{}': {}", username, extractMessage(e));
-            return Optional.empty();
+            log.warn("LDAP user info lookup failed for '{}' (login will proceed): {}", username, extractMessage(e));
+            return Optional.of(username);
         }
     }
 
