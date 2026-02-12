@@ -15,19 +15,14 @@ public class OAuth2ExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(OAuth2ExceptionHandler.class);
 
     @ExceptionHandler(OAuth2Exception.class)
-    public ResponseEntity<OAuth2ErrorResponse> handleOAuth2Exception(OAuth2Exception ex) {
+    public ResponseEntity<Void> handleOAuth2Exception(OAuth2Exception ex) {
         log.debug("OAuth2 error: {} - {}", ex.getErrorCode().getCode(), ex.getMessage());
-        OAuth2ErrorResponse body = new OAuth2ErrorResponse(
-                ex.getErrorCode().getCode(),
-                ex.getMessage()
-        );
-        return ResponseEntity.status(ex.getHttpStatus()).body(body);
+        return ResponseEntity.status(ex.getHttpStatus()).build();
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<OAuth2ErrorResponse> handleGenericException(Exception ex) {
+    public ResponseEntity<Void> handleGenericException(Exception ex) {
         log.error("Unexpected error in OAuth2 endpoint", ex);
-        OAuth2ErrorResponse body = new OAuth2ErrorResponse("server_error", "Internal server error");
-        return ResponseEntity.internalServerError().body(body);
+        return ResponseEntity.internalServerError().build();
     }
 }
