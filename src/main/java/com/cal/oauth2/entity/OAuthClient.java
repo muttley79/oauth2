@@ -69,7 +69,11 @@ public class OAuthClient {
     public void setClientName(String clientName) { this.clientName = clientName; }
 
     public String getCertFingerprintSha256() { return certFingerprintSha256; }
-    public void setCertFingerprintSha256(String certFingerprintSha256) { this.certFingerprintSha256 = certFingerprintSha256; }
+    public void setCertFingerprintSha256(String certFingerprintSha256) {
+        this.certFingerprintSha256 = certFingerprintSha256 != null
+                ? certFingerprintSha256.replaceAll("[: ]", "").toLowerCase()
+                : null;
+    }
 
     public String getCertPem() { return certPem; }
     public void setCertPem(String certPem) { this.certPem = certPem; }

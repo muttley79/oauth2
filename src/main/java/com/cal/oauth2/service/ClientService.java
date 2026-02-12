@@ -49,7 +49,7 @@ public class ClientService {
         OAuthClient client = new OAuthClient();
         client.setClientId(request.clientId());
         client.setClientName(request.clientName());
-        client.setCertFingerprintSha256(request.certFingerprintSha256().toLowerCase());
+        client.setCertFingerprintSha256(request.certFingerprintSha256());
         client.setCertPem(request.certPem());
         client.setScopes(request.scopes());
         client.setEnabled(request.enabled() != null ? request.enabled() : true);
@@ -86,7 +86,7 @@ public class ClientService {
             client.setClientName(request.clientName());
         }
         if (request.certFingerprintSha256() != null) {
-            client.setCertFingerprintSha256(request.certFingerprintSha256().toLowerCase());
+            client.setCertFingerprintSha256(request.certFingerprintSha256());
         }
         if (request.certPem() != null) {
             client.setCertPem(request.certPem());
