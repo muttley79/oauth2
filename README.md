@@ -54,19 +54,17 @@ spring:
     url: jdbc:oracle:thin:@localhost:1521/XEPDB1
     username: oauth2
     password: ENC(...)          # Jasypt-encrypted
-  ldap:
-    urls: ldap://your-ad-server:389
-    base: dc=corp,dc=com
-    username:                   # bind DN (optional)
-    password:                   # bind password (optional)
-
 oauth2:
   issuer: https://your-domain.com
   admin:
     jwt-secret: ENC(...)        # Jasypt-encrypted, min 32 chars
     jwt-ttl-seconds: 3600
   ldap:
-    user-search-base:           # relative to spring.ldap.base
+    url: ldap://your-ad-server:389
+    base-dn: dc=corp,dc=com
+    bind-dn:                    # bind DN (optional)
+    bind-password:              # bind password (optional)
+    user-search-base:           # relative to base-dn
     required-group-dns:         # AD groups required for admin login
       - CN=OAuth2Admins,OU=Groups,DC=corp,DC=com
   encryption:
@@ -240,18 +238,19 @@ POST /api/admin/reload            # Force cache refresh
 ```
 src/main/java/com/cal/oauth2/
 ├── cache/              # In-memory caches
-├── config/             # Spring configuration
+├── config/             # SecurityConfig, LdapConfig, LdapSslSocketFactory, EncryptionProperties, JacksonConfig
 ├── controller/
 │   ├── admin/          # Admin API controllers
 │   └── oauth/          # OAuth2 controllers
 ├── dto/                # Request/response DTOs (Java records)
 ├── entity/             # JPA entities
-├── exception/          # Error handling
+├── exception/          # ErrorCode, OAuth2Exception, AdminExceptionHandler, OAuth2ExceptionHandler
 ├── repository/         # Spring Data JPA repositories
-├── security/           # Auth filters
+├── security/           # MtlsAuthenticationFilter, AdminJwtAuthenticationFilter, AdminJwtAuthenticationToken, CertificateUtils
 ├── service/            # Business logic
 └── util/               # Key generation, PEM encoding
 src/main/resources/
 ├── application.yml
-└── application-dev.yml
+├── application-dev.yml
+└── logback.xml.sample    # Sample Logback config (rename to logback.xml to activate)
 ```

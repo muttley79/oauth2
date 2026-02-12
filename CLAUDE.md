@@ -15,16 +15,16 @@ Root package: `com.cal.oauth2`
 
 ```
 cache/          — In-memory caches (ClientCache, SigningKeyCache, SettingCache, DataCacheManager)
-config/         — Spring config (SecurityConfig, LdapConfig, CorsConfig, EncryptionProperties, JacksonConfig)
+config/         — Spring config (SecurityConfig, LdapConfig, LdapSslSocketFactory, EncryptionProperties, JacksonConfig)
 controller/
   admin/        — Admin API: AuthController, ClientController, SigningKeyController, SettingController, ReloadController
   oauth/        — OAuth2 endpoints: TokenController, JwksController, DiscoveryController
-dto/request/    — Java records for request bodies
-dto/response/   — Java records for response bodies
+dto/request/    — AdminLoginRequest, TokenRequest, ClientCreateRequest, ClientUpdateRequest, SettingUpdateRequest, SigningKeyImportRequest
+dto/response/   — TokenResponse, ClientResponse, SigningKeyResponse, SettingResponse, AdminLoginResponse, JwksResponse, DiscoveryResponse, OAuth2ErrorResponse, TokenIssuanceResult
 entity/         — JPA entities: OAuthClient, SigningKey, ServerSetting
-exception/      — ErrorCode enum, OAuth2Exception, exception handlers
+exception/      — ErrorCode enum, OAuth2Exception, AdminExceptionHandler, OAuth2ExceptionHandler
 repository/     — Spring Data JPA repositories
-security/       — MtlsAuthenticationFilter, AdminJwtAuthenticationFilter, CertificateUtils
+security/       — MtlsAuthenticationFilter, AdminJwtAuthenticationFilter, AdminJwtAuthenticationToken, CertificateUtils
 service/        — Business logic: TokenService, ClientService, SigningKeyService, SettingService, LdapAuthService, FieldEncryptionService, AdminTokenService, JwksService
 util/           — KeyPairGenerator, PemUtils
 ```
@@ -36,6 +36,8 @@ util/           — KeyPairGenerator, PemUtils
 - **Field encryption:** Private keys are AES-256-GCM encrypted in DB via `FieldEncryptionService`. The `encryptionKeyId` column tracks which key was used. Cache holds decrypted values only.
 - **Security filter chains** are ordered 0-4: actuator health → OAuth mTLS → well-known (public) → admin auth (public) → admin API (JWT).
 - **Dev mode** (`--spring.profiles.active=dev`): No DB, no LDAP, no TLS. All data in-memory. Any credentials work for admin login.
+- **JPA open-in-view disabled** (`spring.jpa.open-in-view: false`) — no lazy loading outside transactions.
+- **`UserDetailsServiceAutoConfiguration` excluded** — Spring Security's default user/password auto-config is not used.
 
 ## Build & Run
 
@@ -81,6 +83,12 @@ DDL scripts are managed externally. Tables: `OAUTH_CLIENT`, `SIGNING_KEY`, `SERV
 | GET/POST/DELETE | `/api/admin/signing-keys/**` | Admin JWT | Signing key management |
 | GET/PUT | `/api/admin/settings/**` | Admin JWT | Server settings |
 | POST | `/api/admin/reload` | Admin JWT | Force cache reload |
+
+## Logging
+
+- Controllers emit structured key-value audit logs via `log.atInfo().addKeyValue("event", "...").addKeyValue("client_ip", ...).log(...)`.
+- Audit events: token issuance, admin login (success/failure), client CRUD, signing key operations, settings updates, cache reload.
+- `logback.xml.sample` in `src/main/resources/` shows how to split audit logs (`com.cal.oauth2.controller`) into a separate file. Not active by default — Spring Boot defaults apply (stdout only).
 
 ## Common Patterns
 
