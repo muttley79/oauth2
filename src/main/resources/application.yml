@@ -17,6 +17,7 @@ spring:
     password: oauth2
     driver-class-name: oracle.jdbc.OracleDriver
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     properties:
