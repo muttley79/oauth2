@@ -64,6 +64,11 @@
             <artifactId>ojdbc11</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <dependency>
+            <groupId>com.oracle.database.nls</groupId>
+            <artifactId>orai18n</artifactId>
+            <version>23.5.0.24.07</version>
+        </dependency>
 
         <!-- JWT -->
         <dependency>
@@ -120,9 +125,11 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+
     </dependencies>
 
     <build>
+        <finalName>oauth2-server</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
