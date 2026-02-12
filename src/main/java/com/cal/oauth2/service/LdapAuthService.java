@@ -32,13 +32,26 @@ public class LdapAuthService {
                            @Value("${oauth2.ldap.required-group-dns:}") List<String> requiredGroupDns,
                            @Value("${oauth2.ldap.dev-mode:false}") boolean devMode) {
         this.contextSource = contextSource;
-        this.userSearchBase = userSearchBase;
         this.userSearchFilter = userSearchFilter;
         this.requiredGroupDns = requiredGroupDns.stream()
                 .filter(s -> !s.isBlank())
                 .map(String::toLowerCase)
                 .collect(Collectors.toSet());
         this.devMode = devMode;
+
+        // user-search-base must be relative to base-dn. If someone configures the
+        // full DN (e.g. "cn=Users,dc=example,dc=com" when base-dn is "dc=example,dc=com"),
+        // strip the base-dn suffix automatically so the search works correctly.
+        String baseDn = contextSource.map(LdapContextSource::getBaseLdapPathAsString).orElse("");
+        if (!baseDn.isEmpty() && !userSearchBase.isEmpty()
+                && userSearchBase.toLowerCase().endsWith("," + baseDn.toLowerCase())) {
+            this.userSearchBase = userSearchBase.substring(0,
+                    userSearchBase.length() - baseDn.length() - 1);
+            log.info("Adjusted user-search-base from '{}' to '{}' (stripped base-dn suffix)",
+                    userSearchBase, this.userSearchBase);
+        } else {
+            this.userSearchBase = userSearchBase;
+        }
     }
 
     /**
