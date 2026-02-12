@@ -77,7 +77,7 @@ public class DataCacheManager {
 
         try {
             refreshAll();
-            log.info("Cache refreshed from database: {} clients, {} signing keys, {} settings",
+            log.debug("Cache refreshed from database: {} clients, {} signing keys, {} settings",
                     clientCache.size(), signingKeyCache.size(), settingCache.size());
         } catch (Exception e) {
             String rootMessage = extractRootCauseMessage(e);
