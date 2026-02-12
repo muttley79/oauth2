@@ -129,7 +129,7 @@
     </dependencies>
 
     <build>
-        <finalName>oauth2-ui</finalName>
+        <finalName>oauth2-server</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
