@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/admin/auth")
 public class AuthController {
@@ -37,8 +39,8 @@ public class AuthController {
         String clientIp = extractClientIp(httpRequest);
 
         try {
-            boolean authenticated = ldapAuthService.authenticate(request.username(), request.password());
-            if (!authenticated) {
+            Optional<String> displayName = ldapAuthService.authenticate(request.username(), request.password());
+            if (displayName.isEmpty()) {
                 throw new OAuth2Exception(ErrorCode.AUTHENTICATION_FAILED,
                         "Invalid username or password", HttpStatus.UNAUTHORIZED);
             }
@@ -52,7 +54,7 @@ public class AuthController {
                     .addKeyValue("client_ip", clientIp)
                     .log("Admin login: {}", request.username());
 
-            return ResponseEntity.ok(new AdminLoginResponse(token, adminTokenService.getTtlSeconds()));
+            return ResponseEntity.ok(new AdminLoginResponse(token, adminTokenService.getTtlSeconds(), displayName.get()));
         } catch (OAuth2Exception ex) {
             log.atInfo()
                     .addKeyValue("event", "admin_login_failed")

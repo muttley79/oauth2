@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.KeyPair;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -82,12 +83,14 @@ public class SigningKeyService {
             }
             keyRepo.get().save(key);
 
-            // Put decrypted version into cache
-            key.setPrivateKeyPem(privateKeyPem);
+            // Build a detached copy with decrypted PEM for the cache.
+            // Do NOT modify the managed entity — Hibernate would flush
+            // the plain-text PEM back to the DB on the next query.
+            SigningKey cached = copyForCache(key, publicKeyPem, privateKeyPem);
             if (activate) {
                 signingKeyCache.loadAll(loadAndDecryptAll());
             } else {
-                signingKeyCache.put(key);
+                signingKeyCache.put(cached);
             }
         } else {
             // Dev mode: cache only
@@ -143,12 +146,12 @@ public class SigningKeyService {
             }
             keyRepo.get().save(key);
 
-            // Put decrypted version into cache
-            key.setPrivateKeyPem(request.privateKeyPem());
+            // Build a detached copy with decrypted PEM for the cache.
+            SigningKey cached = copyForCache(key, request.publicKeyPem(), request.privateKeyPem());
             if (activate) {
                 signingKeyCache.loadAll(loadAndDecryptAll());
             } else {
-                signingKeyCache.put(key);
+                signingKeyCache.put(cached);
             }
         } else {
             // Dev mode: cache only
@@ -217,14 +220,16 @@ public class SigningKeyService {
 
     private List<SigningKey> loadAndDecryptAll() {
         List<SigningKey> keys = keyRepo.get().findAll();
+        // Return detached copies so Hibernate never flushes decrypted PEM to DB
+        List<SigningKey> decrypted = new ArrayList<>(keys.size());
         for (SigningKey key : keys) {
-            if (key.getEncryptionKeyId() != null && key.getPrivateKeyPem() != null) {
-                String decrypted = encryptionService.decrypt(
-                        key.getPrivateKeyPem(), key.getEncryptionKeyId());
-                key.setPrivateKeyPem(decrypted);
+            String privateKeyPem = key.getPrivateKeyPem();
+            if (key.getEncryptionKeyId() != null && privateKeyPem != null) {
+                privateKeyPem = encryptionService.decrypt(privateKeyPem, key.getEncryptionKeyId());
             }
+            decrypted.add(copyForCache(key, key.getPublicKeyPem(), privateKeyPem));
         }
-        return keys;
+        return decrypted;
     }
 
     private void deactivateAllInCache() {
@@ -234,5 +239,23 @@ public class SigningKeyService {
                 signingKeyCache.put(k);
             }
         }
+    }
+
+    /**
+     * Creates a detached copy of a signing key with decrypted PEM values,
+     * safe to put into the cache without Hibernate flushing changes back to DB.
+     */
+    private SigningKey copyForCache(SigningKey managed, String publicKeyPem, String privateKeyPem) {
+        SigningKey copy = new SigningKey();
+        copy.setId(managed.getId());
+        copy.setKid(managed.getKid());
+        copy.setAlgorithm(managed.getAlgorithm());
+        copy.setPublicKeyPem(publicKeyPem);
+        copy.setPrivateKeyPem(privateKeyPem);
+        copy.setActive(managed.isActive());
+        copy.setCreatedAt(managed.getCreatedAt());
+        copy.setExpiresAt(managed.getExpiresAt());
+        // No encryptionKeyId — cache holds decrypted values
+        return copy;
     }
 }

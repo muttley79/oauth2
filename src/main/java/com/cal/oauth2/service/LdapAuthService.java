@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import javax.naming.NamingException;
 import javax.naming.directory.Attribute;
+import javax.naming.directory.Attributes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -39,15 +41,18 @@ public class LdapAuthService {
         this.devMode = devMode;
     }
 
-    public boolean authenticate(String username, String password) {
+    /**
+     * Authenticates the user and returns their display name on success, or empty on failure.
+     */
+    public Optional<String> authenticate(String username, String password) {
         if (devMode) {
             log.warn("DEV MODE: LDAP authentication bypassed for user: {}", username);
-            return true;
+            return Optional.of(username);
         }
 
         if (contextSource.isEmpty()) {
             log.error("LDAP context source not available");
-            return false;
+            return Optional.empty();
         }
 
         try {
@@ -63,56 +68,75 @@ public class LdapAuthService {
                             .where("sAMAccountName").is(username),
                     password);
 
+            LdapUserInfo userInfo = lookupUserInfo(username, ldapTemplate);
+
             if (!requiredGroupDns.isEmpty()) {
-                if (!isMemberOfAnyGroup(username, ldapTemplate)) {
+                if (userInfo == null || !hasRequiredGroup(userInfo.groups)) {
                     log.warn("LDAP authentication succeeded but user '{}' is not a member of any required group: {}",
                             username, requiredGroupDns);
-                    return false;
+                    return Optional.empty();
                 }
             }
 
-            return true;
+            String displayName = userInfo != null && userInfo.displayName != null
+                    ? userInfo.displayName : username;
+            return Optional.of(displayName);
         } catch (Exception e) {
             log.warn("LDAP authentication failed for user '{}': {}", username, extractMessage(e));
-            return false;
+            return Optional.empty();
         }
     }
 
-    private boolean isMemberOfAnyGroup(String username, LdapTemplate ldapTemplate) {
-        List<String[]> results = ldapTemplate.search(
+    private LdapUserInfo lookupUserInfo(String username, LdapTemplate ldapTemplate) {
+        List<LdapUserInfo> results = ldapTemplate.search(
                 LdapQueryBuilder.query()
                         .base(userSearchBase)
-                        .attributes("memberOf")
+                        .attributes("displayName", "cn", "memberOf")
                         .where("sAMAccountName").is(username),
-                (AttributesMapper<String[]>) attrs -> {
-                    Attribute memberOf = attrs.get("memberOf");
-                    if (memberOf == null) {
-                        return new String[0];
+                (AttributesMapper<LdapUserInfo>) attrs -> {
+                    String displayName = getStringAttribute(attrs, "displayName");
+                    if (displayName == null) {
+                        displayName = getStringAttribute(attrs, "cn");
                     }
-                    try {
-                        String[] groups = new String[memberOf.size()];
-                        for (int i = 0; i < memberOf.size(); i++) {
-                            groups[i] = (String) memberOf.get(i);
-                        }
-                        return groups;
-                    } catch (NamingException e) {
-                        return new String[0];
-                    }
+                    List<String> groups = getMultiValueAttribute(attrs, "memberOf");
+                    return new LdapUserInfo(displayName, groups);
                 });
 
-        if (results.isEmpty()) {
-            log.warn("User '{}' not found in LDAP during group membership check", username);
-            return false;
-        }
+        return results.isEmpty() ? null : results.getFirst();
+    }
 
-        for (String[] groups : results) {
-            for (String group : groups) {
-                if (requiredGroupDns.contains(group.toLowerCase())) {
-                    return true;
-                }
+    private boolean hasRequiredGroup(List<String> userGroups) {
+        for (String group : userGroups) {
+            if (requiredGroupDns.contains(group.toLowerCase())) {
+                return true;
             }
         }
         return false;
+    }
+
+    private String getStringAttribute(Attributes attrs, String name) {
+        try {
+            Attribute attr = attrs.get(name);
+            return attr != null ? (String) attr.get() : null;
+        } catch (NamingException e) {
+            return null;
+        }
+    }
+
+    private List<String> getMultiValueAttribute(Attributes attrs, String name) {
+        try {
+            Attribute attr = attrs.get(name);
+            if (attr == null) {
+                return List.of();
+            }
+            List<String> values = new ArrayList<>(attr.size());
+            for (int i = 0; i < attr.size(); i++) {
+                values.add((String) attr.get(i));
+            }
+            return values;
+        } catch (NamingException e) {
+            return List.of();
+        }
     }
 
     private String extractMessage(Throwable e) {
@@ -123,4 +147,6 @@ public class LdapAuthService {
         String message = root.getMessage();
         return message != null ? message : root.getClass().getSimpleName();
     }
+
+    private record LdapUserInfo(String displayName, List<String> groups) {}
 }
