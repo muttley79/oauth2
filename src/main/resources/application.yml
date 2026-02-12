@@ -22,12 +22,6 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.OracleDialect
-  ldap:
-    urls: ldap://localhost:389
-    base: dc=example,dc=com
-    username:
-    password:
-
 oauth2:
   issuer: https://localhost:8443
   default-token-ttl-seconds: 3600
@@ -35,6 +29,10 @@ oauth2:
     jwt-secret: changeme
     jwt-ttl-seconds: 3600
   ldap:
+    url: ldap://localhost:389
+    base-dn: dc=example,dc=com
+    bind-dn:
+    bind-password:
     trust-store:
     trust-store-password:
     trust-store-type: PKCS12

@@ -21,16 +21,16 @@ public class LdapConfig {
 
     private static final Logger log = LoggerFactory.getLogger(LdapConfig.class);
 
-    @Value("${spring.ldap.urls}")
+    @Value("${oauth2.ldap.url}")
     private String ldapUrl;
 
-    @Value("${spring.ldap.base}")
+    @Value("${oauth2.ldap.base-dn}")
     private String baseDn;
 
-    @Value("${spring.ldap.username:}")
+    @Value("${oauth2.ldap.bind-dn:}")
     private String bindDn;
 
-    @Value("${spring.ldap.password:}")
+    @Value("${oauth2.ldap.bind-password:}")
     private String bindPassword;
 
     @Value("${oauth2.ldap.trust-store:}")

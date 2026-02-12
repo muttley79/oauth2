@@ -8,8 +8,7 @@ spring:
     exclude:
       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
-  ldap:
-    urls: ldap://unused
+      - org.springframework.boot.autoconfigure.ldap.LdapAutoConfiguration
 
 oauth2:
   issuer: http://localhost:8080
