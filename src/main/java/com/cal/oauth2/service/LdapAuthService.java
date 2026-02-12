@@ -54,6 +54,9 @@ public class LdapAuthService {
             LdapTemplate ldapTemplate = new LdapTemplate(contextSource.get());
             ldapTemplate.afterPropertiesSet();
 
+            log.debug("LDAP authenticate: base='{}', contextBase='{}', filter='(sAMAccountName={})'",
+                    userSearchBase, contextSource.get().getBaseLdapPathAsString(), username);
+
             ldapTemplate.authenticate(
                     LdapQueryBuilder.query()
                             .base(userSearchBase)
