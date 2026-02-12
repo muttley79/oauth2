@@ -38,8 +38,6 @@ oauth2:
     trust-store-type: PKCS12
     user-search-base:
     required-group-dns: []
-  cors:
-    allowed-origins: http://localhost:5173
   cache:
     refresh-interval-ms: 30000
   encryption:

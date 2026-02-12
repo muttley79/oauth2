@@ -23,7 +23,7 @@ public class OAuthClient {
     @Column(name = "client_name", nullable = false)
     private String clientName;
 
-    @Column(name = "cert_fingerprint_sha256", nullable = false, length = 64)
+    @Column(name = "cert_fingerprint_sha256", nullable = false, length = 150)
     private String certFingerprintSha256;
 
     @Column(name = "cert_pem", columnDefinition = "CLOB")

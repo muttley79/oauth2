@@ -2,7 +2,7 @@ CREATE TABLE OAUTH_CLIENT (
     id              VARCHAR2(36)    NOT NULL,
     client_id       VARCHAR2(255)   NOT NULL,
     client_name     VARCHAR2(255)   NOT NULL,
-    cert_fingerprint_sha256 VARCHAR2(64) NOT NULL,
+    cert_fingerprint_sha256 VARCHAR2(150) NOT NULL,
     scopes          VARCHAR2(1000),
     enabled         NUMBER(1)       DEFAULT 1 NOT NULL,
     token_ttl_seconds NUMBER(10),
