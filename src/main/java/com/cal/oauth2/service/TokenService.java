@@ -45,11 +45,11 @@ public class TokenService {
                     "Unsupported grant type: " + grantType);
         }
 
-        OAuthClient client = clientCache.getByFingerprint(certFingerprint)
+        OAuthClient client = clientCache.getByClientId(clientId)
                 .orElseThrow(() -> new OAuth2Exception(ErrorCode.INVALID_CLIENT,
-                        "No client registered for this certificate", HttpStatus.UNAUTHORIZED));
+                        "Unknown client_id", HttpStatus.UNAUTHORIZED));
 
-        if (!client.getClientId().equals(clientId)) {
+        if (!certFingerprint.equalsIgnoreCase(client.getCertFingerprintSha256())) {
             throw new OAuth2Exception(ErrorCode.INVALID_CLIENT,
                     "client_id does not match the certificate", HttpStatus.UNAUTHORIZED);
         }
