@@ -1,10 +1,13 @@
 package com.cal.oauth2.dto.request;
 
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 public record ClientUpdateRequest(
-        String clientName,
-        String certFingerprintSha256,
+        @Size(min = 1, max = 255) String clientName,
+        @Size(min = 1, max = 150) String certFingerprintSha256,
         String certPem,
-        String scopes,
+        @Size(max = 1000) String scopes,
         Boolean enabled,
-        Integer tokenTtlSeconds
+        @Positive Integer tokenTtlSeconds
 ) {}

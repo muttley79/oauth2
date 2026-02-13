@@ -117,8 +117,13 @@ public class SigningKeyService {
         }
 
         // Validate key format
-        PemUtils.decodePublicKey(request.publicKeyPem());
-        PemUtils.decodePrivateKey(request.privateKeyPem());
+        try {
+            PemUtils.decodePublicKey(request.publicKeyPem());
+            PemUtils.decodePrivateKey(request.privateKeyPem());
+        } catch (IllegalArgumentException e) {
+            throw new OAuth2Exception(ErrorCode.VALIDATION_ERROR,
+                    "Invalid PEM key format: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
 
         SigningKey key = new SigningKey();
         key.setId(UUID.randomUUID().toString());
