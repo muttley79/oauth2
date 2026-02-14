@@ -1,0 +1,8 @@
+CREATE TABLE SCOPE_DEFINITION (
+    name            VARCHAR2(255)   NOT NULL,
+    audience        VARCHAR2(1000)  NOT NULL,
+    description     VARCHAR2(2000),
+    created_at      TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    updated_at      TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    CONSTRAINT pk_scope_definition PRIMARY KEY (name)
+);
