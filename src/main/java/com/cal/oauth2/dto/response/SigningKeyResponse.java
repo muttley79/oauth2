@@ -9,6 +9,7 @@ public record SigningKeyResponse(
         String algorithm,
         String publicKeyPem,
         boolean active,
+        String createdBy,
         Instant createdAt,
         Instant expiresAt
 ) {
@@ -19,6 +20,7 @@ public record SigningKeyResponse(
                 key.getAlgorithm(),
                 key.getPublicKeyPem(),
                 key.isActive(),
+                key.getCreatedBy(),
                 key.getCreatedAt(),
                 key.getExpiresAt()
         );

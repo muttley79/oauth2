@@ -43,7 +43,7 @@ public class ScopeService {
                         "Scope not found: " + name, HttpStatus.NOT_FOUND));
     }
 
-    public ScopeDefinition createScope(ScopeCreateRequest request) {
+    public ScopeDefinition createScope(ScopeCreateRequest request, String createdBy) {
         if (scopeCache.getByName(request.name()).isPresent()) {
             throw new OAuth2Exception(ErrorCode.CONFLICT,
                     "Scope already exists: " + request.name(), HttpStatus.CONFLICT);
@@ -53,6 +53,7 @@ public class ScopeService {
         scope.setName(request.name());
         scope.setAudience(request.audience());
         scope.setDescription(request.description());
+        scope.setCreatedBy(createdBy);
 
         if (scopeRepo.isPresent()) {
             ScopeDefinition saved = scopeRepo.get().save(scope);

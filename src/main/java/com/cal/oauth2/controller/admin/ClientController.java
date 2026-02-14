@@ -45,7 +45,7 @@ public class ClientController {
     public ResponseEntity<ClientResponse> createClient(@Valid @RequestBody ClientCreateRequest request,
                                                         Authentication authentication,
                                                         HttpServletRequest httpRequest) {
-        OAuthClient created = clientService.createClient(request);
+        OAuthClient created = clientService.createClient(request, (String) authentication.getPrincipal());
 
         log.atInfo()
                 .addKeyValue("event", "client_created")

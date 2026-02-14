@@ -12,6 +12,7 @@ public record ClientResponse(
         String scopes,
         boolean enabled,
         Integer tokenTtlSeconds,
+        String createdBy,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -25,6 +26,7 @@ public record ClientResponse(
                 client.getScopes(),
                 client.isEnabled(),
                 client.getTokenTtlSeconds(),
+                client.getCreatedBy(),
                 client.getCreatedAt(),
                 client.getUpdatedAt()
         );

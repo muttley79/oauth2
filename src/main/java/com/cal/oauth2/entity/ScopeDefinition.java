@@ -22,6 +22,9 @@ public class ScopeDefinition {
     @Column(name = "description", length = 2000)
     private String description;
 
+    @Column(name = "created_by", updatable = false)
+    private String createdBy;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -48,6 +51,9 @@ public class ScopeDefinition {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

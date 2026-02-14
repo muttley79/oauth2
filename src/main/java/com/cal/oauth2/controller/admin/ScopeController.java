@@ -45,7 +45,7 @@ public class ScopeController {
     public ResponseEntity<ScopeResponse> createScope(@Valid @RequestBody ScopeCreateRequest request,
                                                       Authentication authentication,
                                                       HttpServletRequest httpRequest) {
-        ScopeDefinition created = scopeService.createScope(request);
+        ScopeDefinition created = scopeService.createScope(request, (String) authentication.getPrincipal());
 
         log.atInfo()
                 .addKeyValue("event", "scope_created")

@@ -41,7 +41,7 @@ public class SigningKeyController {
             @RequestParam(defaultValue = "false") boolean activate,
             Authentication authentication,
             HttpServletRequest httpRequest) {
-        SigningKey generated = signingKeyService.generateKey(kid, activate);
+        SigningKey generated = signingKeyService.generateKey(kid, activate, (String) authentication.getPrincipal());
 
         log.atInfo()
                 .addKeyValue("event", "key_generated")
@@ -58,7 +58,7 @@ public class SigningKeyController {
     public ResponseEntity<SigningKeyResponse> importKey(@Valid @RequestBody SigningKeyImportRequest request,
                                                         Authentication authentication,
                                                         HttpServletRequest httpRequest) {
-        SigningKey imported = signingKeyService.importKey(request);
+        SigningKey imported = signingKeyService.importKey(request, (String) authentication.getPrincipal());
 
         log.atInfo()
                 .addKeyValue("event", "key_imported")

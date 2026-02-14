@@ -45,7 +45,7 @@ public class SigningKeyService {
     }
 
     @Transactional
-    public SigningKey generateKey(String kid, boolean activate) {
+    public SigningKey generateKey(String kid, boolean activate, String createdBy) {
         if (keyRepo.isPresent() && keyRepo.get().existsByKid(kid)) {
             throw new OAuth2Exception(ErrorCode.CONFLICT,
                     "Signing key already exists with kid: " + kid, HttpStatus.CONFLICT);
@@ -65,6 +65,7 @@ public class SigningKeyService {
         key.setAlgorithm("RS256");
         key.setPublicKeyPem(publicKeyPem);
         key.setActive(false);
+        key.setCreatedBy(createdBy);
         key.setCreatedAt(Instant.now());
 
         if (keyRepo.isPresent()) {
@@ -106,7 +107,7 @@ public class SigningKeyService {
     }
 
     @Transactional
-    public SigningKey importKey(SigningKeyImportRequest request) {
+    public SigningKey importKey(SigningKeyImportRequest request, String createdBy) {
         if (keyRepo.isPresent() && keyRepo.get().existsByKid(request.kid())) {
             throw new OAuth2Exception(ErrorCode.CONFLICT,
                     "Signing key already exists with kid: " + request.kid(), HttpStatus.CONFLICT);
@@ -131,6 +132,7 @@ public class SigningKeyService {
         key.setAlgorithm("RS256");
         key.setPublicKeyPem(request.publicKeyPem());
         key.setActive(false);
+        key.setCreatedBy(createdBy);
         key.setCreatedAt(Instant.now());
 
         boolean activate = request.active() != null && request.active();
@@ -258,6 +260,7 @@ public class SigningKeyService {
         copy.setPublicKeyPem(publicKeyPem);
         copy.setPrivateKeyPem(privateKeyPem);
         copy.setActive(managed.isActive());
+        copy.setCreatedBy(managed.getCreatedBy());
         copy.setCreatedAt(managed.getCreatedAt());
         copy.setExpiresAt(managed.getExpiresAt());
         // No encryptionKeyId — cache holds decrypted values

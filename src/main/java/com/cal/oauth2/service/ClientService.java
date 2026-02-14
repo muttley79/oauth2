@@ -42,7 +42,7 @@ public class ClientService {
                         "Client not found: " + id, HttpStatus.NOT_FOUND));
     }
 
-    public OAuthClient createClient(ClientCreateRequest request) {
+    public OAuthClient createClient(ClientCreateRequest request, String createdBy) {
         if (clientRepo.isPresent() && clientRepo.get().existsByClientId(request.clientId())) {
             throw new OAuth2Exception(ErrorCode.CONFLICT,
                     "Client already exists with clientId: " + request.clientId(), HttpStatus.CONFLICT);
@@ -62,6 +62,7 @@ public class ClientService {
         client.setScopes(request.scopes());
         client.setEnabled(request.enabled() != null ? request.enabled() : true);
         client.setTokenTtlSeconds(request.tokenTtlSeconds());
+        client.setCreatedBy(createdBy);
 
         if (clientRepo.isPresent()) {
             OAuthClient saved = clientRepo.get().save(client);

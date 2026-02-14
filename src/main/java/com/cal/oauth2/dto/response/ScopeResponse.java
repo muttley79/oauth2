@@ -7,6 +7,7 @@ public record ScopeResponse(
         String name,
         String audience,
         String description,
+        String createdBy,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -15,6 +16,7 @@ public record ScopeResponse(
                 scope.getName(),
                 scope.getAudience(),
                 scope.getDescription(),
+                scope.getCreatedBy(),
                 scope.getCreatedAt(),
                 scope.getUpdatedAt()
         );

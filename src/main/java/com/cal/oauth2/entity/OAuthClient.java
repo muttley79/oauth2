@@ -38,6 +38,9 @@ public class OAuthClient {
     @Column(name = "token_ttl_seconds")
     private Integer tokenTtlSeconds;
 
+    @Column(name = "created_by", updatable = false)
+    private String createdBy;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -86,6 +89,9 @@ public class OAuthClient {
 
     public Integer getTokenTtlSeconds() { return tokenTtlSeconds; }
     public void setTokenTtlSeconds(Integer tokenTtlSeconds) { this.tokenTtlSeconds = tokenTtlSeconds; }
+
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

@@ -151,6 +151,7 @@ public class DataCacheManager {
         devKey.setPublicKeyPem(PemUtils.encodePublicKey(keyPair.getPublic()));
         devKey.setPrivateKeyPem(PemUtils.encodePrivateKey(keyPair.getPrivate()));
         devKey.setActive(true);
+        devKey.setCreatedBy("dev");
         devKey.setCreatedAt(Instant.now());
         signingKeyCache.loadAll(List.of(devKey));
 
@@ -162,6 +163,7 @@ public class DataCacheManager {
         devClient.setCertFingerprintSha256("0000000000000000000000000000000000000000000000000000000000000000");
         devClient.setScopes("openid profile");
         devClient.setEnabled(true);
+        devClient.setCreatedBy("dev");
         devClient.setCreatedAt(Instant.now());
         devClient.setUpdatedAt(Instant.now());
         clientCache.loadAll(List.of(devClient));
@@ -180,6 +182,7 @@ public class DataCacheManager {
         openidScope.setName("openid");
         openidScope.setAudience("http://localhost:8080");
         openidScope.setDescription("OpenID Connect scope");
+        openidScope.setCreatedBy("dev");
         openidScope.setCreatedAt(now);
         openidScope.setUpdatedAt(now);
 
@@ -187,6 +190,7 @@ public class DataCacheManager {
         profileScope.setName("profile");
         profileScope.setAudience("http://localhost:8080");
         profileScope.setDescription("Access to user profile information");
+        profileScope.setCreatedBy("dev");
         profileScope.setCreatedAt(now);
         profileScope.setUpdatedAt(now);
 
