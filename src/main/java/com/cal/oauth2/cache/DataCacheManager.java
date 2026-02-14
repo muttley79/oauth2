@@ -1,9 +1,11 @@
 package com.cal.oauth2.cache;
 
 import com.cal.oauth2.entity.OAuthClient;
+import com.cal.oauth2.entity.ScopeDefinition;
 import com.cal.oauth2.entity.ServerSetting;
 import com.cal.oauth2.entity.SigningKey;
 import com.cal.oauth2.repository.OAuthClientRepository;
+import com.cal.oauth2.repository.ScopeDefinitionRepository;
 import com.cal.oauth2.repository.ServerSettingRepository;
 import com.cal.oauth2.repository.SigningKeyRepository;
 import com.cal.oauth2.service.FieldEncryptionService;
@@ -31,9 +33,11 @@ public class DataCacheManager {
     private final ClientCache clientCache;
     private final SigningKeyCache signingKeyCache;
     private final SettingCache settingCache;
+    private final ScopeCache scopeCache;
     private final Optional<OAuthClientRepository> clientRepo;
     private final Optional<SigningKeyRepository> keyRepo;
     private final Optional<ServerSettingRepository> settingRepo;
+    private final Optional<ScopeDefinitionRepository> scopeRepo;
     private final FieldEncryptionService encryptionService;
 
     @Value("${spring.profiles.active:}")
@@ -42,16 +46,20 @@ public class DataCacheManager {
     public DataCacheManager(ClientCache clientCache,
                             SigningKeyCache signingKeyCache,
                             SettingCache settingCache,
+                            ScopeCache scopeCache,
                             Optional<OAuthClientRepository> clientRepo,
                             Optional<SigningKeyRepository> keyRepo,
                             Optional<ServerSettingRepository> settingRepo,
+                            Optional<ScopeDefinitionRepository> scopeRepo,
                             FieldEncryptionService encryptionService) {
         this.clientCache = clientCache;
         this.signingKeyCache = signingKeyCache;
         this.settingCache = settingCache;
+        this.scopeCache = scopeCache;
         this.clientRepo = clientRepo;
         this.keyRepo = keyRepo;
         this.settingRepo = settingRepo;
+        this.scopeRepo = scopeRepo;
         this.encryptionService = encryptionService;
     }
 
@@ -65,8 +73,8 @@ public class DataCacheManager {
 
         log.info("Loading initial data from database into cache...");
         refreshAll();
-        log.info("Cache initialized: {} clients, {} signing keys, {} settings",
-                clientCache.size(), signingKeyCache.size(), settingCache.size());
+        log.info("Cache initialized: {} clients, {} signing keys, {} settings, {} scopes",
+                clientCache.size(), signingKeyCache.size(), settingCache.size(), scopeCache.size());
     }
 
     @Scheduled(fixedDelayString = "${oauth2.cache.refresh-interval-ms:30000}")
@@ -77,8 +85,8 @@ public class DataCacheManager {
 
         try {
             refreshAll();
-            log.debug("Cache refreshed from database: {} clients, {} signing keys, {} settings",
-                    clientCache.size(), signingKeyCache.size(), settingCache.size());
+            log.debug("Cache refreshed from database: {} clients, {} signing keys, {} settings, {} scopes",
+                    clientCache.size(), signingKeyCache.size(), settingCache.size(), scopeCache.size());
         } catch (Exception e) {
             String rootMessage = extractRootCauseMessage(e);
             log.warn("Cache refresh from database failed ({}), continuing to serve from in-memory cache",
@@ -93,7 +101,8 @@ public class DataCacheManager {
         return Map.of(
                 "clientsLoaded", clientCache.size(),
                 "keysLoaded", signingKeyCache.size(),
-                "settingsLoaded", settingCache.size()
+                "settingsLoaded", settingCache.size(),
+                "scopesLoaded", scopeCache.size()
         );
     }
 
@@ -124,6 +133,11 @@ public class DataCacheManager {
         settingRepo.ifPresent(repo -> {
             List<ServerSetting> settings = repo.findAll();
             settingCache.loadAll(settings);
+        });
+
+        scopeRepo.ifPresent(repo -> {
+            List<ScopeDefinition> scopes = repo.findAll();
+            scopeCache.loadAll(scopes);
         });
     }
 
@@ -160,8 +174,26 @@ public class DataCacheManager {
         ttlSetting.setUpdatedAt(Instant.now());
         settingCache.loadAll(List.of(ttlSetting));
 
-        log.info("Dev mode cache seeded: {} clients, {} signing keys, {} settings",
-                clientCache.size(), signingKeyCache.size(), settingCache.size());
+        // Seed example scope definitions
+        Instant now = Instant.now();
+        ScopeDefinition openidScope = new ScopeDefinition();
+        openidScope.setName("openid");
+        openidScope.setAudience("http://localhost:8080");
+        openidScope.setDescription("OpenID Connect scope");
+        openidScope.setCreatedAt(now);
+        openidScope.setUpdatedAt(now);
+
+        ScopeDefinition profileScope = new ScopeDefinition();
+        profileScope.setName("profile");
+        profileScope.setAudience("http://localhost:8080");
+        profileScope.setDescription("Access to user profile information");
+        profileScope.setCreatedAt(now);
+        profileScope.setUpdatedAt(now);
+
+        scopeCache.loadAll(List.of(openidScope, profileScope));
+
+        log.info("Dev mode cache seeded: {} clients, {} signing keys, {} settings, {} scopes",
+                clientCache.size(), signingKeyCache.size(), settingCache.size(), scopeCache.size());
     }
 
     private boolean isDevMode() {

@@ -24,7 +24,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.OracleDialect
 oauth2:
-  issuer: https://localhost:8443
+  issuer:
   default-token-ttl-seconds: 3600
   admin:
     jwt-secret: changeme

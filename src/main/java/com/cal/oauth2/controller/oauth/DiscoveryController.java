@@ -1,7 +1,7 @@
 package com.cal.oauth2.controller.oauth;
 
+import com.cal.oauth2.config.IssuerConfig;
 import com.cal.oauth2.dto.response.DiscoveryResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,14 +11,15 @@ import java.util.List;
 @RestController
 public class DiscoveryController {
 
-    private final String issuer;
+    private final IssuerConfig issuerConfig;
 
-    public DiscoveryController(@Value("${oauth2.issuer}") String issuer) {
-        this.issuer = issuer;
+    public DiscoveryController(IssuerConfig issuerConfig) {
+        this.issuerConfig = issuerConfig;
     }
 
     @GetMapping("/.well-known/openid-configuration")
     public ResponseEntity<DiscoveryResponse> discovery() {
+        String issuer = issuerConfig.getIssuer();
         DiscoveryResponse response = new DiscoveryResponse(
                 issuer,
                 issuer + "/oauth/token",

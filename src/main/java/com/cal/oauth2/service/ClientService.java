@@ -1,12 +1,14 @@
 package com.cal.oauth2.service;
 
 import com.cal.oauth2.cache.ClientCache;
+import com.cal.oauth2.cache.ScopeCache;
 import com.cal.oauth2.dto.request.ClientCreateRequest;
 import com.cal.oauth2.dto.request.ClientUpdateRequest;
 import com.cal.oauth2.entity.OAuthClient;
 import com.cal.oauth2.exception.ErrorCode;
 import com.cal.oauth2.exception.OAuth2Exception;
 import com.cal.oauth2.repository.OAuthClientRepository;
+import com.cal.oauth2.service.ScopeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +22,14 @@ public class ClientService {
 
     private final Optional<OAuthClientRepository> clientRepo;
     private final ClientCache clientCache;
+    private final ScopeService scopeService;
 
-    public ClientService(Optional<OAuthClientRepository> clientRepo, ClientCache clientCache) {
+    public ClientService(Optional<OAuthClientRepository> clientRepo,
+                         ClientCache clientCache,
+                         ScopeService scopeService) {
         this.clientRepo = clientRepo;
         this.clientCache = clientCache;
+        this.scopeService = scopeService;
     }
 
     public List<OAuthClient> getAllClients() {
@@ -45,6 +51,8 @@ public class ClientService {
             throw new OAuth2Exception(ErrorCode.CONFLICT,
                     "Client already exists with clientId: " + request.clientId(), HttpStatus.CONFLICT);
         }
+
+        scopeService.validateScopes(request.scopes());
 
         OAuthClient client = new OAuthClient();
         client.setClientId(request.clientId());
@@ -92,6 +100,7 @@ public class ClientService {
             client.setCertPem(request.certPem());
         }
         if (request.scopes() != null) {
+            scopeService.validateScopes(request.scopes());
             client.setScopes(request.scopes());
         }
         if (request.enabled() != null) {
