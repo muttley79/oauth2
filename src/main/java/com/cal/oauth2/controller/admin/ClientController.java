@@ -52,7 +52,7 @@ public class ClientController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("client_id", created.getClientId())
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Client created: {}", created.getClientId());
+                .log("Admin {} created client {}", authentication.getPrincipal(), created.getClientId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ClientResponse.from(created));
     }
@@ -69,7 +69,7 @@ public class ClientController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("client_id", id)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Client updated: {}", id);
+                .log("Admin {} updated client {}", authentication.getPrincipal(), id);
 
         return ResponseEntity.ok(ClientResponse.from(updated));
     }
@@ -85,7 +85,7 @@ public class ClientController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("client_id", id)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Client deleted: {}", id);
+                .log("Admin {} deleted client {}", authentication.getPrincipal(), id);
 
         return ResponseEntity.noContent().build();
     }

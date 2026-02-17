@@ -15,7 +15,7 @@
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %msg%n</pattern>
+            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %kvp %msg%n</pattern>
         </encoder>
     </appender>
 
@@ -27,7 +27,7 @@
             <totalSizeCap>500MB</totalSizeCap>
         </rollingPolicy>
         <encoder>
-            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %msg%n</pattern>
+            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %kvp %msg%n</pattern>
         </encoder>
     </appender>
 
@@ -39,7 +39,7 @@
             <totalSizeCap>1GB</totalSizeCap>
         </rollingPolicy>
         <encoder>
-            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %msg%n</pattern>
+            <pattern>%d{ISO8601} %-5level [%thread] %logger{36} - %kvp %msg%n</pattern>
         </encoder>
     </appender>
 

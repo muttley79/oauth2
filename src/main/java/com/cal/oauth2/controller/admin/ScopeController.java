@@ -53,7 +53,7 @@ public class ScopeController {
                 .addKeyValue("scope_name", created.getName())
                 .addKeyValue("audience", created.getAudience())
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Scope created: {}", created.getName());
+                .log("Admin {} created scope {}", authentication.getPrincipal(), created.getName());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ScopeResponse.from(created));
     }
@@ -70,7 +70,7 @@ public class ScopeController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("scope_name", name)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Scope updated: {}", name);
+                .log("Admin {} updated scope {}", authentication.getPrincipal(), name);
 
         return ResponseEntity.ok(ScopeResponse.from(updated));
     }
@@ -86,7 +86,7 @@ public class ScopeController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("scope_name", name)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Scope deleted: {}", name);
+                .log("Admin {} deleted scope {}", authentication.getPrincipal(), name);
 
         return ResponseEntity.noContent().build();
     }

@@ -49,7 +49,7 @@ public class SigningKeyController {
                 .addKeyValue("kid", kid)
                 .addKeyValue("activate", activate)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Key generated: {}", kid);
+                .log("Admin {} generated key {} (activate={})", authentication.getPrincipal(), kid, activate);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(SigningKeyResponse.from(generated));
     }
@@ -65,7 +65,7 @@ public class SigningKeyController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("kid", request.kid())
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Key imported: {}", request.kid());
+                .log("Admin {} imported key {}", authentication.getPrincipal(), request.kid());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(SigningKeyResponse.from(imported));
     }
@@ -81,7 +81,7 @@ public class SigningKeyController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("kid", kid)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Key activated: {}", kid);
+                .log("Admin {} activated key {}", authentication.getPrincipal(), kid);
 
         return ResponseEntity.ok(SigningKeyResponse.from(activated));
     }
@@ -97,7 +97,7 @@ public class SigningKeyController {
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("kid", kid)
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Key deleted: {}", kid);
+                .log("Admin {} deleted key {}", authentication.getPrincipal(), kid);
 
         return ResponseEntity.noContent().build();
     }

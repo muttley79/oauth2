@@ -34,7 +34,7 @@ public class ReloadController {
                 .addKeyValue("event", "cache_reloaded")
                 .addKeyValue("admin", authentication.getPrincipal())
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Cache reloaded");
+                .log("Admin {} triggered cache reload", authentication.getPrincipal());
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("status", "ok");

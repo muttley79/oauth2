@@ -50,7 +50,7 @@ public class TokenController {
                     .addKeyValue("ttl_seconds", result.ttlSeconds())
                     .addKeyValue("client_ip", clientIp)
                     .addKeyValue("cert_fingerprint", fingerprint)
-                    .log("Token issued for client {}", result.clientId());
+                    .log("Token issued for client {} by cert {} (scope={}, jti={})", result.clientId(), fingerprint, result.grantedScope(), result.jti());
 
             return ResponseEntity.ok(result.tokenResponse());
         } catch (OAuth2Exception ex) {
@@ -64,7 +64,7 @@ public class TokenController {
                     .addKeyValue("requested_scope", scope)
                     .addKeyValue("client_ip", clientIp)
                     .addKeyValue("cert_fingerprint", fingerprint)
-                    .log("Token denied: {}", ex.getErrorCode().getCode());
+                    .log("Token denied for client {}: {}", clientId, ex.getErrorCode().getCode());
             throw ex;
         }
     }

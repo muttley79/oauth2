@@ -47,7 +47,7 @@ public class SettingController {
                 .addKeyValue("setting_key", key)
                 .addKeyValue("new_value", request.value())
                 .addKeyValue("client_ip", extractClientIp(httpRequest))
-                .log("Setting updated: {}", key);
+                .log("Admin {} updated setting {} to {}", authentication.getPrincipal(), key, request.value());
 
         return ResponseEntity.ok(SettingResponse.from(updated));
     }

@@ -52,7 +52,7 @@ public class AuthController {
                     .addKeyValue("outcome", "success")
                     .addKeyValue("admin", request.username())
                     .addKeyValue("client_ip", clientIp)
-                    .log("Admin login: {}", request.username());
+                    .log("Admin {} logged in from {}", request.username(), clientIp);
 
             return ResponseEntity.ok(new AdminLoginResponse(token, adminTokenService.getTtlSeconds(), displayName.get()));
         } catch (OAuth2Exception ex) {
@@ -62,7 +62,7 @@ public class AuthController {
                     .addKeyValue("admin", request.username())
                     .addKeyValue("client_ip", clientIp)
                     .addKeyValue("error", ex.getMessage())
-                    .log("Admin login failed: {}", request.username());
+                    .log("Admin {} login failed from {}: {}", request.username(), clientIp, ex.getMessage());
             throw ex;
         }
     }
