@@ -1,0 +1,4 @@
+backend:
+  url: http://localhost:8080
+  public-url: http://localhost:8080
+  environment: dev

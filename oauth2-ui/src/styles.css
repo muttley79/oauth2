@@ -1,0 +1,480 @@
+/* ===== Custom Styles — OAuth2 Admin UI ===== */
+
+/* --- Global Font Override --- */
+/* Must override Bootstrap's native font stack on every element category */
+:root {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-heading: #1a2332;
+  --color-body: #2c3e50;
+  --color-muted: #6b7785;
+  --color-accent: #3b82f6;
+  --color-surface: #f8f9fb;
+}
+
+body,
+html {
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Blanket override — catch every Bootstrap element that sets its own font-family */
+input, button, select, optgroup, textarea,
+.form-control, .form-select, .btn,
+.nav-link, .navbar-brand, .dropdown-item, .dropdown-menu,
+.modal-title, .modal-body, .modal-footer,
+.card-title, .card-body, .card-text,
+.table, .table th, .table td,
+.badge, .alert, .spinner-border,
+.navbar-text, .nav-item,
+.h1, .h2, .h3, .h4, .h5, .h6,
+h1, h2, h3, h4, h5, h6,
+p, span, div, label, a, li {
+  font-family: var(--font-sans);
+}
+
+code, kbd, pre, samp, .font-monospace {
+  font-family: var(--font-mono);
+}
+
+/* --- Headings --- */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.card-title, .modal-title {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--color-heading);
+}
+
+/* --- Body Text Refinements --- */
+.table td, .table th {
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.btn {
+  font-weight: 550;
+  letter-spacing: 0.005em;
+}
+
+.form-label {
+  font-weight: 550;
+  font-size: 0.85rem;
+  color: var(--color-heading);
+  letter-spacing: 0.01em;
+  margin-bottom: 0.35rem;
+}
+
+.form-control, .form-select {
+  font-size: 0.875rem;
+  color: var(--color-body);
+}
+
+.form-text {
+  font-size: 0.8rem;
+}
+
+.text-muted {
+  color: var(--color-muted) !important;
+}
+
+/* --- Links in Tables --- */
+.table a:not(.btn) {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.table a:not(.btn):hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+/* --- Transitions --- */
+.card,
+.btn,
+.form-control,
+.nav-link,
+.table tbody tr,
+.scope-chip {
+  transition: all 0.2s ease;
+}
+
+/* --- Navbar --- */
+.navbar {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand {
+  font-weight: 650 !important;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+/* --- Nav Links: active + hover --- */
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.375rem;
+  margin: 0 0.1rem;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.navbar-dark .navbar-nav .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.13);
+  font-weight: 600;
+}
+
+/* --- Dashboard Cards (hover lift) --- */
+.card-hover-lift {
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 0.625rem;
+}
+
+.card-hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-hover-lift .display-6 {
+  font-weight: 700;
+  color: var(--color-heading);
+  letter-spacing: -0.03em;
+}
+
+.card-hover-lift a {
+  font-size: 0.85rem;
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--color-accent);
+}
+
+.card-hover-lift a:hover {
+  text-decoration: underline;
+}
+
+/* --- Tables --- */
+.table-styled {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #e2e6ea;
+}
+
+.table-styled thead th {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #1e293b;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.7rem 0.75rem;
+}
+
+.table-styled tbody tr:hover {
+  background-color: rgba(59, 130, 246, 0.04);
+}
+
+.table-styled td {
+  padding: 0.65rem 0.75rem;
+}
+
+/* --- Forms --- */
+.form-control:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  border-color: #93bbfd;
+}
+
+.form-control {
+  border-radius: 0.375rem;
+  border-color: #d1d5db;
+}
+
+/* --- Login Page --- */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+}
+
+.login-card {
+  border: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 12px 40px rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+}
+
+.login-card .card-title {
+  font-size: 1.15rem;
+}
+
+.login-brand {
+  color: var(--color-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+}
+
+/* --- Page Titles --- */
+.page-title {
+  font-weight: 650;
+  font-size: 1.35rem;
+  color: var(--color-heading);
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e2e6ea;
+  letter-spacing: -0.02em;
+}
+
+/* --- Badges --- */
+.badge {
+  padding: 0.35em 0.6em;
+  font-weight: 550;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+/* --- Scope Chips (read-only in tables) --- */
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: #dbeafe;
+  color: #1e40af;
+  border-radius: 999px;
+  padding: 0.2em 0.65em;
+  font-size: 0.78rem;
+  font-weight: 550;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid #bfdbfe;
+}
+
+/* --- Scope Chips (editable in form) --- */
+.scope-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.3em;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #3b82f6;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.scope-chip-remove:hover {
+  background-color: rgba(30, 64, 175, 0.12);
+  color: #dc2626;
+}
+
+.scope-input-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background: #fff;
+  cursor: text;
+  min-height: 38px;
+}
+
+.scope-input-wrapper:focus-within {
+  border-color: #93bbfd;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.scope-input-inline {
+  border: none;
+  outline: none;
+  background: transparent;
+  flex: 1;
+  min-width: 80px;
+  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  padding: 0.15rem 0;
+}
+
+/* --- Scope Autocomplete Dropdown --- */
+.scope-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-top: none;
+  border-radius: 0 0 0.375rem 0.375rem;
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.scope-dropdown-item {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: var(--color-body);
+}
+
+.scope-dropdown-item:hover {
+  background-color: #f0f4f8;
+  color: var(--color-accent);
+}
+
+/* --- PEM Textarea --- */
+.pem-textarea {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background-color: #f8f9fb;
+  border: 1px solid #d1d5db;
+  line-height: 1.6;
+}
+
+.pem-textarea:focus {
+  background-color: #fff;
+}
+
+/* --- Certificate Details Panel --- */
+.cert-details {
+  background-color: #f0f7ff;
+  border: 1px solid #d0e2f2;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.cert-details table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cert-details td {
+  padding: 0.2rem 0;
+  vertical-align: top;
+}
+
+.cert-details .cert-label {
+  font-weight: 600;
+  color: var(--color-muted);
+  white-space: nowrap;
+  width: 80px;
+  padding-right: 0.75rem;
+}
+
+.cert-details code {
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.cert-details .badge {
+  font-size: 0.65rem;
+  vertical-align: middle;
+}
+
+/* --- Content Area --- */
+.content-area {
+  background-color: var(--color-surface);
+  min-height: calc(100vh - 72px - 50px);
+}
+
+/* --- App Footer --- */
+.app-footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  border-top: 1px solid #e2e6ea;
+  background-color: #fff;
+}
+
+/* --- Wiki Page --- */
+.wiki-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.wiki-link:hover {
+  text-decoration: underline;
+  color: #2563eb;
+}
+
+.wiki-copy-btn {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.wiki-code-block {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+
+/* --- Dashboard Icon --- */
+.dashboard-icon {
+  opacity: 0.7;
+}
+
+.card-hover-lift:hover .dashboard-icon {
+  opacity: 1;
+}
+
+/* --- Modals --- */
+.modal-content {
+  border: none;
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.modal-header {
+  border-bottom: 1px solid #e9ecef;
+}
+
+.modal-footer {
+  border-top: 1px solid #e9ecef;
+}
+
+/* --- Server Selector --- */
+.navbar-text {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* --- Dropdown refinements --- */
+.dropdown-item {
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: var(--color-accent);
+}

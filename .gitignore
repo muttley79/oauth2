@@ -1,2 +1,7 @@
 target 
 .claude
+oauth2/target
+oauth2-ui/target
+oauth2-ui/dist
+oauth2-ui/node_modules
+oauth2-ui/tsconfig.tsbuildinfo
